@@ -1,34 +1,34 @@
 import { deserialize, MsgType, serialize } from "./message.ts";
 
-interface WebSocketListenerMap {
+interface SocketListenerMap {
   open: () => void;
   close: () => void;
   error: () => void;
   message: (ev: { data: string }) => void;
 }
 
-// Specify the subset of the Websocket interface which are actually
-// use. This allows us to easily mock the Websocket during testing.
-export interface Websocket {
-  addEventListener<K extends keyof WebSocketListenerMap>(
+// Socket is the subset of the WebSocket interface which is actually
+// used. This allows us to easily mock the WebSocket during testing.
+export interface Socket {
+  addEventListener<K extends keyof SocketListenerMap>(
     type: K,
-    listener: WebSocketListenerMap[K],
+    listener: SocketListenerMap[K],
   ): void;
 
   send(msg: string): void;
 }
 
-// Null-object pattern for our Websocket interface.
-export class NullWebsocket implements Websocket {
+// Null-object pattern for our Socket interface.
+export class NullSocket implements Socket {
   private listener: (ev: { data: string }) => void = () => {
   };
 
-  addEventListener<K extends keyof WebSocketListenerMap>(
+  addEventListener<K extends keyof SocketListenerMap>(
     type: K,
-    listener: WebSocketListenerMap[K],
+    listener: SocketListenerMap[K],
   ): void {
     if (type === "message") {
-      this.listener = listener as WebSocketListenerMap["message"];
+      this.listener = listener as SocketListenerMap["message"];
     }
   }
 

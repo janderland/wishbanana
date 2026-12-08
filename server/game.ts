@@ -1,5 +1,5 @@
 import { deserialize, Message, MsgType, serialize } from "./message.ts";
-import { NullWebsocket, Websocket } from "./websocket.ts";
+import { NullSocket, Socket } from "./websocket.ts";
 
 const winCount = 50;
 const countDown = 5;
@@ -172,15 +172,15 @@ export class Game {
     return this.current;
   }
 
-  private readonly players: [Websocket, Websocket] = [
-    new NullWebsocket(),
-    new NullWebsocket(),
+  private readonly players: [Socket, Socket] = [
+    new NullSocket(),
+    new NullSocket(),
   ];
 
   constructor(
     readonly id: string,
-    p1: Websocket = new NullWebsocket(),
-    p2: Websocket = new NullWebsocket(),
+    p1: Socket = new NullSocket(),
+    p2: Socket = new NullSocket(),
     init: (game: Game) => State = (game) => new Naming(game),
   ) {
     this.players[0] = p1;
@@ -241,7 +241,7 @@ export class Game {
   private onClose(i: PlayerID) {
     return () => {
       console.log(`game ID: ${this.id} state: ${this.state.id} closed: ${i}`);
-      this.players[i] = new NullWebsocket();
+      this.players[i] = new NullSocket();
       this.forfeit(i);
     };
   }
@@ -249,7 +249,7 @@ export class Game {
   private onError(i: PlayerID) {
     return () => {
       console.log(`game ID: ${this.id} state: ${this.state.id} errored: ${i}`);
-      this.players[i] = new NullWebsocket();
+      this.players[i] = new NullSocket();
       this.forfeit(i);
     };
   }

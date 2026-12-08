@@ -1,11 +1,11 @@
 import { Counting, Done, Game, Gaming, Naming, State } from "./game.ts";
-import { Websocket } from "./websocket.ts";
+import { Socket } from "./websocket.ts";
 import { Message, MsgType, serialize } from "./message.ts";
 import { assertSpyCall, assertSpyCalls, spy } from "@std/testing/mock";
 import { FakeTime } from "@std/testing/time";
 import { assertInstanceOf } from "@std/assert";
 
-class TestPlayer implements Websocket {
+class TestPlayer implements Socket {
   send = spy();
   addEventListener = spy();
 
