@@ -223,13 +223,15 @@ export class Game {
     // directly, the old state must be stopped to clear its timers.
     this.current.stop();
     this.current = next;
-    console.log(`game ID: ${this.id} state: ${this.state.id}`);
+    this.log("state change");
   }
 
   ignored(event: [PlayerID, Message]) {
-    console.log(
-      `game ID: ${this.id} state: ${this.state.id} ignored event: ${event}`,
-    );
+    this.log(`ignored event :: ${JSON.stringify(event)}`);
+  }
+
+  private log(msg: string) {
+    console.log(`game ${this.id} :: ${this.state.id} :: ${msg}`);
   }
 
   private onMessage(i: PlayerID) {
@@ -240,7 +242,7 @@ export class Game {
 
   private onClose(i: PlayerID) {
     return () => {
-      console.log(`game ID: ${this.id} state: ${this.state.id} closed: ${i}`);
+      this.log(`player ${i} closed`);
       this.players[i] = new NullSocket();
       this.forfeit(i);
     };
@@ -248,7 +250,7 @@ export class Game {
 
   private onError(i: PlayerID) {
     return () => {
-      console.log(`game ID: ${this.id} state: ${this.state.id} errored: ${i}`);
+      this.log(`player ${i} errored`);
       this.players[i] = new NullSocket();
       this.forfeit(i);
     };
