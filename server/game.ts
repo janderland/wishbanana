@@ -63,8 +63,8 @@ export class Naming implements State {
 // During the counting state, the game counts down from 5 to 0,
 // after which the game switches to the gaming state.
 export class Counting implements State {
-  private readonly intervalID: ReturnType<typeof setInterval>;
   readonly id = "counting";
+  private readonly intervalID: ReturnType<typeof setInterval>;
 
   constructor(
     private readonly game: Game,
@@ -101,8 +101,8 @@ export class Counting implements State {
 // players. When one of the players reaches the win count, the
 // game switches to the done state.
 export class Gaming implements State {
-  private readonly intervalID: ReturnType<typeof setInterval>;
   readonly id = "gaming";
+  private readonly intervalID: ReturnType<typeof setInterval>;
 
   constructor(
     private readonly game: Game,
