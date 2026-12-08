@@ -167,9 +167,9 @@ export class Done implements State {
 }
 
 export class Game {
-    private _state: State;
+    private current: State;
     get state(): State {
-        return this._state;
+        return this.current;
     }
 
     private readonly players: [Websocket, Websocket] = [
@@ -199,7 +199,7 @@ export class Game {
         // to start a game in any state. Some states send messages
         // during their constructor, so the game must be fully
         // setup before calling the callback.
-        this._state = init(this);
+        this.current = init(this);
     }
 
     send(i: PlayerID, msg: Message) {
@@ -214,15 +214,15 @@ export class Game {
     }
 
     update(event: [PlayerID, Message] | State) {
-        const next = event instanceof Array ? this._state.update(event) : event;
-        if (next === this._state) {
+        const next = event instanceof Array ? this.current.update(event) : event;
+        if (next === this.current) {
             return;
         }
 
         // Whether the transition came from a message or was pushed
         // directly, the old state must be stopped to clear its timers.
-        this._state.stop()
-        this._state = next;
+        this.current.stop()
+        this.current = next;
         console.log(`game ID: ${this.id} state: ${this.state.id}`);
     }
 
@@ -256,7 +256,7 @@ export class Game {
     // game is already done, a disconnect must not send a second
     // GAMEOVER (Done sends GAMEOVER from its constructor).
     private forfeit(i: PlayerID) {
-        if (this._state instanceof Done) {
+        if (this.current instanceof Done) {
             return;
         }
         this.update(new Done(this, i ? 0 : 1));
