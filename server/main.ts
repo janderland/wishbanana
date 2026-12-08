@@ -1,12 +1,12 @@
 import { Queue } from "./queue.ts";
 import { Game } from "./game.ts";
 
-const SINGLE = Deno.env.get("WB_SINGLE_PLAYER") !== undefined;
-const PROTOCOL = "wishbanana";
+const singlePlayer = Deno.env.get("WB_SINGLE_PLAYER") !== undefined;
+const protocol = "wishbanana";
 let gameID = 0;
 let connID = 0;
 
-const queue = new Queue<WebSocket>(SINGLE, (p1, p2) => {
+const queue = new Queue<WebSocket>(singlePlayer, (p1, p2) => {
   new Game((++gameID).toString(), p1, p2);
 });
 
@@ -38,7 +38,7 @@ const validate = (req: Request, ip: string): Response | null => {
   const protocols = req.headers.get("sec-websocket-protocol")?.split(",").map((
     p,
   ) => p.trim());
-  if (!protocols?.includes(PROTOCOL)) {
+  if (!protocols?.includes(protocol)) {
     console.log(`${ip} :: invalid protocols '${protocols}'`);
     return new Response(null, { status: 400 });
   }
@@ -48,7 +48,7 @@ const validate = (req: Request, ip: string): Response | null => {
 
 const accept = (req: Request, ip: string): Response => {
   const { socket, response } = Deno.upgradeWebSocket(req, {
-    protocol: PROTOCOL,
+    protocol,
   });
 
   // Matchmaking is not only keyed by client IP, but also by an
