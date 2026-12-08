@@ -1,4 +1,4 @@
-import { Deserialize, Message, MsgType, Serialize } from "./message.ts";
+import { deserialize, Message, MsgType, serialize } from "./message.ts";
 import { NullWebsocket, Websocket } from "./websocket.ts";
 
 const winCount = 50;
@@ -203,13 +203,13 @@ export class Game {
   }
 
   send(i: PlayerID, msg: Message) {
-    const data = Serialize(msg);
+    const data = serialize(msg);
     this.players[i].send(data);
   }
 
   broadcast(msg: Message) {
     for (const player of this.players) {
-      player.send(Serialize(msg));
+      player.send(serialize(msg));
     }
   }
 
@@ -234,7 +234,7 @@ export class Game {
 
   private onMessage(i: PlayerID) {
     return (event: { data: string }) => {
-      this.update([i, Deserialize(event.data)]);
+      this.update([i, deserialize(event.data)]);
     };
   }
 

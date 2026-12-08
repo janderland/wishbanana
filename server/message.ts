@@ -58,11 +58,11 @@ export type Message =
   | ClickCount
   | GameOver;
 
-export function Serialize(msg: Message): string {
+export function serialize(msg: Message): string {
   return JSON.stringify(msg);
 }
 
-export function Deserialize(json: string): Message {
+export function deserialize(json: string): Message {
   const obj = JSON.parse(json);
   switch (obj.id) {
     case MsgType.NAMEPLEASE:

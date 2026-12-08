@@ -1,4 +1,4 @@
-import { Deserialize, MsgType, Serialize } from "./message.ts";
+import { deserialize, MsgType, serialize } from "./message.ts";
 
 interface WebSocketListenerMap {
   open: () => void;
@@ -33,13 +33,13 @@ export class NullWebsocket implements Websocket {
   }
 
   send(data: string): void {
-    const msg = Deserialize(data);
+    const msg = deserialize(data);
     if (msg.id === MsgType.NAMEPLEASE) {
       // Schedule a name message to be sent. We cannot call the listener
       // directly because the Game.state hasn't finished initializing at
       // this point.
       setTimeout(() => {
-        this.listener({ data: Serialize({ id: MsgType.NAME, name: "null" }) });
+        this.listener({ data: serialize({ id: MsgType.NAME, name: "null" }) });
       });
     }
   }

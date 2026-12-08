@@ -1,5 +1,5 @@
 import { assertEquals, assertThrows } from "@std/assert";
-import { Deserialize, Message, MsgType, Serialize } from "./message.ts";
+import { deserialize, Message, MsgType, serialize } from "./message.ts";
 
 Deno.test("round trip", async (t) => {
   const messages: Message[] = [
@@ -15,7 +15,7 @@ Deno.test("round trip", async (t) => {
 
   for (const msg of messages) {
     await t.step(MsgType[msg.id], () => {
-      assertEquals(Deserialize(Serialize(msg)), msg);
+      assertEquals(deserialize(serialize(msg)), msg);
     });
   }
 });
@@ -33,7 +33,7 @@ Deno.test("missing field", async (t) => {
 
   for (const msg of messages) {
     await t.step(MsgType[msg.type], () => {
-      assertThrows(() => Deserialize(JSON.stringify(msg)));
+      assertThrows(() => deserialize(JSON.stringify(msg)));
     });
   }
 });

@@ -1,6 +1,6 @@
 import { Counting, Done, Game, Gaming, Naming, State } from "./game.ts";
 import { Websocket } from "./websocket.ts";
-import { Message, MsgType, Serialize } from "./message.ts";
+import { Message, MsgType, serialize } from "./message.ts";
 import { assertSpyCall, assertSpyCalls, spy } from "@std/testing/mock";
 import { FakeTime } from "@std/testing/time";
 import { assertInstanceOf } from "@std/assert";
@@ -10,7 +10,7 @@ class TestPlayer implements Websocket {
   addEventListener = spy();
 
   assertMsgForPlayer(i: number, msg: Message) {
-    assertSpyCall(this.send, i, { args: [Serialize(msg)] });
+    assertSpyCall(this.send, i, { args: [serialize(msg)] });
   }
 
   assertNoMsgForPlayer() {
@@ -19,7 +19,7 @@ class TestPlayer implements Websocket {
 
   sendMsgToServer(msg: Message) {
     const listener = this.addEventListener.calls[0].args[1];
-    listener({ data: Serialize(msg) });
+    listener({ data: serialize(msg) });
   }
 
   sendCloseToServer() {
