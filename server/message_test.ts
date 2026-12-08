@@ -22,18 +22,22 @@ Deno.test("round trip", async (t) => {
 
 Deno.test("missing field", async (t) => {
   const messages = [
-    { type: MsgType.WINCOUNT },
-    { type: MsgType.NAME },
-    { type: MsgType.MATCHED },
-    { type: MsgType.COUNTDOWN },
-    { type: MsgType.CLICKCOUNT, yourCount: 31 },
-    { type: MsgType.CLICKCOUNT, theirCount: 29 },
-    { type: MsgType.GAMEOVER },
+    { id: MsgType.WINCOUNT },
+    { id: MsgType.NAME },
+    { id: MsgType.MATCHED },
+    { id: MsgType.COUNTDOWN },
+    { id: MsgType.CLICKCOUNT, yourCount: 31 },
+    { id: MsgType.CLICKCOUNT, theirCount: 29 },
+    { id: MsgType.GAMEOVER },
   ];
 
   for (const msg of messages) {
-    await t.step(MsgType[msg.type], () => {
-      assertThrows(() => deserialize(JSON.stringify(msg)));
+    await t.step(MsgType[msg.id], () => {
+      assertThrows(
+        () => deserialize(JSON.stringify(msg)),
+        Error,
+        "has typeof",
+      );
     });
   }
 });
