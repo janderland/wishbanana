@@ -1,38 +1,38 @@
 export class Queue<T> {
-    private player: T | undefined;
-    private id = "";
+  private player: T | undefined;
+  private id = "";
 
-    constructor(
-        private readonly singlePlayer: boolean,
-        private readonly startGame: (p1: T, p2?: T) => void,
-    ) {
+  constructor(
+    private readonly singlePlayer: boolean,
+    private readonly startGame: (p1: T, p2?: T) => void,
+  ) {
+  }
+
+  enqueue(id: string, newPlayer: T) {
+    if (this.singlePlayer) {
+      this.startGame(newPlayer);
+      return;
     }
 
-    enqueue(id: string, newPlayer: T) {
-        if (this.singlePlayer) {
-            this.startGame(newPlayer);
-            return;
-        }
-
-        if (this.player == undefined) {
-            this.player = newPlayer
-            this.id = id
-            return;
-        }
-
-        const player = this.player
-        this.player = undefined
-        this.id = ""
-
-        this.startGame(player, newPlayer)
+    if (this.player === undefined) {
+      this.player = newPlayer;
+      this.id = id;
+      return;
     }
 
-    drop(id: string): boolean {
-        if (this.id != id) {
-            return false;
-        }
-        this.player = undefined
-        this.id = ""
-        return true;
+    const player = this.player;
+    this.player = undefined;
+    this.id = "";
+
+    this.startGame(player, newPlayer);
+  }
+
+  drop(id: string): boolean {
+    if (this.id !== id) {
+      return false;
     }
+    this.player = undefined;
+    this.id = "";
+    return true;
+  }
 }
