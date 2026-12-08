@@ -18,19 +18,19 @@ const clientIP = (req: Request, addr: Deno.NetAddr): string => {
 };
 
 const validate = (req: Request, ip: string): Response | null => {
-  if (req.method != "GET") {
+  if (req.method !== "GET") {
     console.log(`${ip} :: invalid method '${req.method}'`);
     return new Response(null, { status: 400 });
   }
 
   const pathname = new URL(req.url).pathname;
-  if (pathname != "/") {
+  if (pathname !== "/") {
     console.log(`${ip} :: invalid path '${pathname}'`);
     return new Response(null, { status: 400 });
   }
 
   const upgrade = req.headers.get("upgrade");
-  if (upgrade != "websocket") {
+  if (upgrade !== "websocket") {
     console.log(`${ip} :: invalid upgrade '${upgrade}'`);
     return new Response(null, { status: 400 });
   }

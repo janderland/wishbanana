@@ -27,7 +27,7 @@ export class NullWebsocket implements Websocket {
     type: K,
     listener: WebSocketListenerMap[K],
   ): void {
-    if (type == "message") {
+    if (type === "message") {
       this.listener = listener as WebSocketListenerMap["message"];
     }
   }

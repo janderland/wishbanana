@@ -14,7 +14,7 @@ export class Queue<T> {
       return;
     }
 
-    if (this.player == undefined) {
+    if (this.player === undefined) {
       this.player = newPlayer;
       this.id = id;
       return;
@@ -28,7 +28,7 @@ export class Queue<T> {
   }
 
   drop(id: string): boolean {
-    if (this.id != id) {
+    if (this.id !== id) {
       return false;
     }
     this.player = undefined;
