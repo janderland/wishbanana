@@ -10,14 +10,14 @@ const queue = new Queue<WebSocket>(singlePlayer, (p1, p2) => {
   new Game((++gameID).toString(), p1, p2);
 });
 
-const clientIP = (req: Request, addr: Deno.NetAddr): string => {
+function clientIP(req: Request, addr: Deno.NetAddr): string {
   // Behind a reverse proxy, remoteAddr is the proxy's address,
   // so prefer the client IP from X-Forwarded-For.
   return req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() ||
     addr.hostname;
-};
+}
 
-const validate = (req: Request, ip: string): Response | null => {
+function validate(req: Request, ip: string): Response | null {
   if (req.method !== "GET") {
     console.log(`${ip} :: invalid method '${req.method}'`);
     return new Response(null, { status: 400 });
@@ -44,9 +44,9 @@ const validate = (req: Request, ip: string): Response | null => {
   }
 
   return null;
-};
+}
 
-const accept = (req: Request, ip: string): Response => {
+function accept(req: Request, ip: string): Response {
   const { socket, response } = Deno.upgradeWebSocket(req, {
     protocol,
   });
@@ -78,7 +78,7 @@ const accept = (req: Request, ip: string): Response => {
   });
 
   return response;
-};
+}
 
 Deno.serve((req, info) => {
   const ip = clientIP(req, info.remoteAddr);
