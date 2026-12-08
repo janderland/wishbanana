@@ -71,7 +71,7 @@ export class Counting implements State {
     private count: number = countDown,
   ) {
     // Start the count-down. When we
-    // reach 0, switch to State.GAMING.
+    // reach 0, switch to the gaming state.
     this.intervalID = setInterval(() => {
       this.game.broadcast({
         id: MsgType.COUNTDOWN,
