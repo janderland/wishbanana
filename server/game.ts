@@ -7,12 +7,17 @@ const countDown = 5;
 type PlayerID = 0 | 1;
 
 // The game is defined as a state machine, each state being a class
-// implementing this interface. These classes follow RAII principles:
-// the constructor may set up intervals/timers and the stop method
-// clears them. The update function handles any messages received
-// during the state's lifetime.
+// implementing this interface. Constructing a state must not have
+// side effects, so the game can discard a state it doesn't accept.
+// The start method performs the state's side effects (sending
+// messages, setting up intervals/timers) and the stop method clears
+// any timers. The game calls start when the state becomes current
+// and stop when it's replaced. The update function handles any
+// messages received during the state's lifetime.
 export interface State {
   readonly id: string;
+
+  start(): void;
 
   stop(): void;
 
@@ -27,7 +32,9 @@ export class Naming implements State {
   constructor(
     private readonly game: Game,
     private readonly name: [string, string] = ["", ""],
-  ) {
+  ) {}
+
+  start(): void {
     this.game.broadcast({ id: MsgType.WINCOUNT, count: winCount });
     this.game.broadcast({ id: MsgType.NAMEPLEASE });
   }
@@ -47,6 +54,24 @@ export class Naming implements State {
       return this;
     }
 
+    return new Counting(this.game, this.name);
+  }
+}
+
+// During the counting state, the game tells each player who their
+// opponent is and counts down from 5 to 0, after which the game
+// switches to the gaming state.
+export class Counting implements State {
+  readonly id = "counting";
+  private intervalID?: ReturnType<typeof setInterval>;
+
+  constructor(
+    private readonly game: Game,
+    private readonly name: [string, string],
+    private count: number = countDown,
+  ) {}
+
+  start(): void {
     this.game.send(0, {
       id: MsgType.MATCHED,
       opponentName: this.name[1],
@@ -56,20 +81,6 @@ export class Naming implements State {
       opponentName: this.name[0],
     });
 
-    return new Counting(this.game);
-  }
-}
-
-// During the counting state, the game counts down from 5 to 0,
-// after which the game switches to the gaming state.
-export class Counting implements State {
-  readonly id = "counting";
-  private readonly intervalID: ReturnType<typeof setInterval>;
-
-  constructor(
-    private readonly game: Game,
-    private count: number = countDown,
-  ) {
     // Start the count-down. When we
     // reach 0, switch to the gaming state.
     this.intervalID = setInterval(() => {
@@ -102,12 +113,14 @@ export class Counting implements State {
 // game switches to the done state.
 export class Gaming implements State {
   readonly id = "gaming";
-  private readonly intervalID: ReturnType<typeof setInterval>;
+  private intervalID?: ReturnType<typeof setInterval>;
 
   constructor(
     private readonly game: Game,
     private readonly score: [number, number] = [0, 0],
-  ) {
+  ) {}
+
+  start(): void {
     // Send score to each player every 300ms.
     this.intervalID = setInterval(() => {
       this.game.send(0, {
@@ -150,10 +163,12 @@ export class Done implements State {
 
   constructor(
     private readonly game: Game,
-    winner: PlayerID,
-  ) {
-    const loser = winner ? 0 : 1;
-    this.game.send(winner, { id: MsgType.GAMEOVER, won: true });
+    private readonly winner: PlayerID,
+  ) {}
+
+  start(): void {
+    const loser = this.winner ? 0 : 1;
+    this.game.send(this.winner, { id: MsgType.GAMEOVER, won: true });
     this.game.send(loser, { id: MsgType.GAMEOVER, won: false });
   }
 
@@ -196,10 +211,10 @@ export class Game {
     p2.addEventListener("error", this.onError(1));
 
     // Initializing the state with this callback allows tests
-    // to start a game in any state. Some states send messages
-    // during their constructor, so the game must be fully
-    // setup before calling the callback.
+    // to start a game in any state. States send messages when
+    // started, so the game must be fully setup before starting.
     this.current = init(this);
+    this.current.start();
   }
 
   send(i: PlayerID, msg: Message) {
@@ -215,7 +230,14 @@ export class Game {
 
   update(event: [PlayerID, Message] | State) {
     const next = event instanceof Array ? this.current.update(event) : event;
-    if (next === this.current) {
+
+    // A state with the same ID as the current one is rejected. This
+    // covers a state returning itself (no change) and repeated
+    // requests for the current state, like a disconnect after the
+    // game is done. States are side-effect free until started, so
+    // the rejected state can simply be dropped. Note this means a
+    // state can't be restarted with a fresh instance of itself.
+    if (next.id === this.current.id) {
       return;
     }
 
@@ -224,6 +246,7 @@ export class Game {
     this.current.stop();
     this.current = next;
     this.log("state change");
+    this.current.start();
   }
 
   ignored(event: [PlayerID, Message]) {
@@ -244,7 +267,7 @@ export class Game {
     return () => {
       this.log(`player ${i} closed`);
       this.players[i] = new NullSocket();
-      this.forfeit(i);
+      this.update(new Done(this, i ? 0 : 1));
     };
   }
 
@@ -252,17 +275,7 @@ export class Game {
     return () => {
       this.log(`player ${i} errored`);
       this.players[i] = new NullSocket();
-      this.forfeit(i);
+      this.update(new Done(this, i ? 0 : 1));
     };
-  }
-
-  // Ends the game with the other player as the winner. Once the
-  // game is already done, a disconnect must not send a second
-  // GAMEOVER (Done sends GAMEOVER from its constructor).
-  private forfeit(i: PlayerID) {
-    if (this.current instanceof Done) {
-      return;
-    }
-    this.update(new Done(this, i ? 0 : 1));
   }
 }

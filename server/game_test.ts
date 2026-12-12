@@ -70,11 +70,15 @@ Deno.test("game", async (t) => {
   });
 
   await t.step("counting", () => {
-    env((g: Game) => new Counting(g), (tm, g, p1, p2) => {
+    env((g: Game) => new Counting(g, ["p1", "p2"]), (tm, g, p1, p2) => {
+      p1.assertMsgForPlayer(0, { id: MsgType.MATCHED, opponentName: "p2" });
+      p2.assertMsgForPlayer(0, { id: MsgType.MATCHED, opponentName: "p1" });
+
       for (let i = 0; i <= 5; i++) {
         tm.tick(1000);
-        p1.assertMsgForPlayer(i, { id: MsgType.COUNTDOWN, value: 5 - i });
-        p2.assertMsgForPlayer(i, { id: MsgType.COUNTDOWN, value: 5 - i });
+        const value = 5 - i;
+        p1.assertMsgForPlayer(i + 1, { id: MsgType.COUNTDOWN, value });
+        p2.assertMsgForPlayer(i + 1, { id: MsgType.COUNTDOWN, value });
       }
 
       assertInstanceOf(g.state, Gaming);
@@ -151,9 +155,43 @@ Deno.test("game", async (t) => {
 
   const tests: { name: string; init: (g: Game) => State }[] = [
     { name: "naming", init: (g: Game) => new Naming(g) },
-    { name: "counting", init: (g: Game) => new Counting(g) },
+    {
+      name: "counting",
+      init: (g: Game) => new Counting(g, ["p1", "p2"]),
+    },
     { name: "gaming", init: (g: Game) => new Gaming(g) },
   ];
+
+  await t.step("constructors have no side effects", () => {
+    env((g: Game) => new Gaming(g), (tm, g, p1, p2) => {
+      new Naming(g);
+      new Counting(g, ["p1", "p2"]);
+      new Gaming(g);
+      new Done(g, 0);
+      tm.tick(10000);
+
+      // Only the started Gaming state's CLICKCOUNTs are sent.
+      assertSpyCalls(p1.send, 33);
+      assertSpyCalls(p2.send, 33);
+      assertInstanceOf(g.state, Gaming);
+    });
+  });
+
+  await t.step("both players close", () => {
+    env((g: Game) => new Gaming(g), (_tm, g, p1, p2) => {
+      p1.sendCloseToServer();
+      p2.assertMsgForPlayer(0, { id: MsgType.GAMEOVER, won: true });
+      assertInstanceOf(g.state, Done);
+
+      // The second disconnect requests Done again, which
+      // is rejected, so no second GAMEOVER is sent. The
+      // closed p1 was replaced by a null socket.
+      p2.sendCloseToServer();
+      assertSpyCalls(p1.send, 0);
+      assertSpyCalls(p2.send, 1);
+      assertInstanceOf(g.state, Done);
+    });
+  });
 
   await t.step("close", async (t) => {
     for (let i = 0; i < tests.length; i++) {
