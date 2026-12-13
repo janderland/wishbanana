@@ -8,11 +8,11 @@ enum GameState {
   GameOver,
 }
 
-// When the page is served locally, connect to a local server instead of production.
+// Pages served over plain HTTP (local development, on this machine or the
+// LAN) talk to a server on the same host. Production is served over HTTPS.
 function serverURL(): string {
-  const host = window.location.hostname;
-  if (host === 'localhost' || host === '127.0.0.1') {
-    return 'ws://localhost:8000';
+  if (window.location.protocol === 'http:') {
+    return `ws://${window.location.hostname}:8000`;
   }
   return 'wss://wishbanana.exe.xyz';
 }
