@@ -1,8 +1,8 @@
 # Story
 
 For most of the 2010s, I worked for an aerospace company in
-San Diego. I have fond memories of my coworkers and
-me eating lunch at the campus cafeteria. The group spawned
+San Diego. I have fond memories of eating lunch with my
+coworkers at the campus cafeteria. The group spawned
 countless inside jokes and witty one-liners. They made the
 work feel light and the time fly by. I miss these lovely
 people and the joy they brought to me on a daily basis.
