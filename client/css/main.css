@@ -161,31 +161,65 @@ button:hover {
    Layout - Menu Page
    -------------------------------------------------------------------------- */
 
+/*
+  The menu is a column: the title, the banana, then the buttons. The
+  banana takes whatever height is left between the other two.
+*/
 #menu {
   width: 100vw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 
   /*
-   The banana's 40vmax height follows the window's width on landscape
-   screens, so on desktop it grows far under the title. Sizing it by
-   the window height instead keeps its overlap with the title (which
-   is placed relative to the window height) the same at any desktop
-   size. On portrait screens 40vmax is the smaller value and applies,
-   as before.
+   Fill the space left between the title and buttons, keeping the
+   art's proportions. This replaces the absolute centering that
+   .banana uses in the game.
    */
   & .banana {
-    height: min(40vmax, 56vh);
+    position: static;
+    transform: none;
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    object-fit: contain;
   }
 }
 
 #title {
-  position: absolute;
-  left: 50%;
-  transform: translate(-50%, 0);
-  top: 8vh;
+  flex: none;
+  margin-top: 8vh;
   text-align: center;
 
-  /* The same 3D text-shadow as other h1s, with a larger drop shadow, at every screen size. */
+  /*
+   On narrow screens the title wraps onto two lines instead of
+   shrinking. At 70vw it stays on one line unless the window is close
+   to square or portrait.
+   */
+  max-width: 70vw;
+
+  /*
+   Paint over the banana, which comes after the title. Positioning is
+   enough: positioned elements paint above unpositioned ones like the
+   banana. No z-index, so the help tint and box, which come later, still
+   paint over the title.
+   */
+  position: relative;
+
+  /*
+   A negative bottom margin pulls the banana up under the title, so
+   the title overlaps it slightly. The banana art has empty space
+   above it in its image, so the margin is larger than the overlap.
+   */
+  margin-bottom: -10vh;
+
   & h1 {
+    margin: 0;
+    line-height: 1;
+
+    /* The same 3D text-shadow as other h1s, with a larger drop shadow, at every screen size. */
     text-shadow:
       0 1px  0 #ccc,
       0 2px  0 #c9c9c9,
@@ -197,10 +231,8 @@ button:hover {
 }
 
 #menuButtons {
-  position: absolute;
-  left: 50%;
-  transform: translate(-50%, 0);
-  bottom: 10vh;
+  flex: none;
+  margin-bottom: 10vh;
   white-space: nowrap;
 }
 
