@@ -1,40 +1,40 @@
-import { select, selectMany, fadeIn, hide, offMouseDown, onClick, onEnter, onMouseDown, onReady, setHtml, setHtmlMany, show } from './dom.js';
+import * as dom from './dom.js';
 import { PageManager } from './page.js';
 import { Animations } from './animations.js';
 import { Game } from './game.js';
 
-onReady(() => {
-  const mainPages = new PageManager(selectMany('body > div.page'));
+dom.onReady(() => {
+  const mainPages = new PageManager(dom.selectMany('body > div.page'));
   mainPages.switch('menu');
 
-  onClick(select('#menuToStory'), () => {
+  dom.onClick(dom.select('#menuToStory'), () => {
     mainPages.switch('story');
   });
 
-  onClick(select('#menuToGame'), () => {
+  dom.onClick(dom.select('#menuToGame'), () => {
     mainPages.switch('game');
   });
 
-  onClick(select('#openHelp'), (event) => {
+  dom.onClick(dom.select('#openHelp'), (event) => {
     event.stopPropagation();
-    select('#helpModal')?.classList.add('visible');
-    select('#tint')?.classList.add('visible');
+    dom.select('#helpModal')?.classList.add('visible');
+    dom.select('#tint')?.classList.add('visible');
 
-    onClick(
-      select('body'),
+    dom.onClick(
+      dom.select('body'),
       () => {
-        select('#helpModal')?.classList.remove('visible');
-        select('#tint')?.classList.remove('visible');
+        dom.select('#helpModal')?.classList.remove('visible');
+        dom.select('#tint')?.classList.remove('visible');
       },
       { once: true },
     );
   });
 
-  onClick(select('#storyToMenu'), () => {
+  dom.onClick(dom.select('#storyToMenu'), () => {
     mainPages.switch('menu');
   });
 
-  const gamePages = new PageManager(selectMany('div#game div.state'));
+  const gamePages = new PageManager(dom.selectMany('div#game div.state'));
   const animations = new Animations();
   let game: Game | null = null;
   let winClicks = 1;
@@ -59,7 +59,7 @@ onReady(() => {
     game = new Game(name);
 
     game.onConnected = () => {
-      setHtml(select('#matching > h2'), 'matching...');
+      dom.setHtml(dom.select('#matching > h2'), 'matching...');
     };
 
     game.onWinCount = (count) => {
@@ -71,12 +71,12 @@ onReady(() => {
     };
 
     game.onMatched = (opponentName) => {
-      setHtmlMany(selectMany('.theirName'), opponentName);
+      dom.setHtmlMany(dom.selectMany('.theirName'), opponentName);
       gamePages.switch('counting');
     };
 
     game.onCountDown = (value) => {
-      setHtml(select('#count > h1'), value.toString());
+      dom.setHtml(dom.select('#count > h1'), value.toString());
     };
 
     game.onPlaying = () => {
@@ -91,13 +91,13 @@ onReady(() => {
     game.onGameOver = (youWon) => {
       animations.gameOver(youWon, () => {
         if (youWon) {
-          show(select('#youWin'));
+          dom.show(dom.select('#youWin'));
         } else {
-          show(select('#youLose'));
+          dom.show(dom.select('#youLose'));
         }
-        fadeIn(select('#gameOverBanner'));
+        dom.fadeIn(dom.select('#gameOverBanner'));
       });
-      offMouseDown(playingMouseDown);
+      dom.offMouseDown(playingMouseDown);
     };
   };
 
@@ -107,30 +107,30 @@ onReady(() => {
   mainPages.child('game', gamePages);
 
   gamePages.afterShow('naming', () => {
-    select('input#name')?.focus();
+    dom.select('input#name')?.focus();
   });
 
   gamePages.beforeShow('matching', () => {
-    setHtml(select('#matching > h2'), 'connecting...');
+    dom.setHtml(dom.select('#matching > h2'), 'connecting...');
   });
 
   gamePages.beforeShow('counting', () => {
-    setHtml(select('#count > h1'), '');
+    dom.setHtml(dom.select('#count > h1'), '');
   });
 
   gamePages.beforeShow('playing', () => {
-    onMouseDown(playingMouseDown);
+    dom.onMouseDown(playingMouseDown);
 
-    hide(select('#youWin'));
-    hide(select('#youLose'));
-    hide(select('#gameOverBanner'));
+    dom.hide(dom.select('#youWin'));
+    dom.hide(dom.select('#youLose'));
+    dom.hide(dom.select('#gameOverBanner'));
 
     animations.reset();
     animations.attachResizeHandler();
   });
 
   gamePages.beforeHide('playing', () => {
-    offMouseDown(playingMouseDown);
+    dom.offMouseDown(playingMouseDown);
     animations.detachResizeHandler();
 
     if (game !== null) {
@@ -139,26 +139,26 @@ onReady(() => {
     }
   });
 
-  onClick(select('button#gameToMenu'), (event) => {
+  dom.onClick(dom.select('button#gameToMenu'), (event) => {
     mainPages.switch('menu');
     event.stopPropagation();
   });
 
-  onEnter(select('input#name'), () => {
-    select('button#namingDone')?.click();
+  dom.onEnter(dom.select('input#name'), () => {
+    dom.select('button#namingDone')?.click();
   });
 
-  onClick(select('button#namingDone'), () => {
-    const nameInput = select('input#name') as HTMLInputElement;
+  dom.onClick(dom.select('button#namingDone'), () => {
+    const nameInput = dom.select('input#name') as HTMLInputElement;
     const name = nameInput.value;
-    setHtmlMany(selectMany('.yourName'), name);
+    dom.setHtmlMany(dom.selectMany('.yourName'), name);
 
     initNewGame(name);
 
     gamePages.switch('matching');
   });
 
-  onClick(select('#playAgain'), () => {
+  dom.onClick(dom.select('#playAgain'), () => {
     gamePages.switch('naming');
   });
 });
