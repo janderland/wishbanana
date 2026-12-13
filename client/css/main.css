@@ -194,10 +194,11 @@ button:hover {
   text-align: center;
 
   /*
-   As wide as half the window, as in the old layout: on narrow screens
-   the title wraps onto two lines instead of shrinking.
+   On narrow screens the title wraps onto two lines instead of
+   shrinking. At 70vw it stays on one line unless the window is close
+   to square or portrait.
    */
-  max-width: 50vw;
+  max-width: 70vw;
 
   /* Paint over the banana, which comes after the title. */
   position: relative;
