@@ -36,8 +36,7 @@ abstract class HandAnimation {
     protected smasher: HTMLElement,
     protected container: HTMLElement,
   ) {
-    this.resizeHandler = () =>
-      this.updatePosition();
+    this.resizeHandler = () => this.updatePosition();
   }
 
   // Your hand and the opponent's hand have slightly different
