@@ -1,4 +1,4 @@
-export function selectOne(selector: string): HTMLElement | null {
+export function select(selector: string): HTMLElement | null {
   return document.querySelector(selector);
 }
 
