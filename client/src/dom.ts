@@ -1,8 +1,12 @@
-export function $(selector: string): HTMLElement | null {
+// This project was original built using jQuery. This file
+// is the subset of jQuery functionality the project used
+// built upon the vanilla DOM API.
+
+export function select(selector: string): HTMLElement | null {
   return document.querySelector(selector);
 }
 
-export function $$(selector: string): NodeListOf<HTMLElement> {
+export function selectMany(selector: string): NodeListOf<HTMLElement> {
   return document.querySelectorAll(selector);
 }
 
@@ -35,7 +39,7 @@ export function setHtml(el: HTMLElement | null, html: string): void {
   if (el) el.innerHTML = html;
 }
 
-export function setHtmlAll(els: NodeListOf<HTMLElement>, html: string): void {
+export function setHtmlMany(els: NodeListOf<HTMLElement>, html: string): void {
   els.forEach((el) => el.innerHTML = html);
 }
 

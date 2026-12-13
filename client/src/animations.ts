@@ -1,4 +1,4 @@
-import { $, hide, show } from './dom.js';
+import * as dom from './dom.js';
 
 // The angle (degrees) reached by the hand when the
 // winning number of clicks is reached.
@@ -65,8 +65,8 @@ abstract class HandAnimation {
     this.timeoutId = window.setTimeout(() => {
       this.updateState({ name: 'SMASHING' });
       this.timeoutId = window.setTimeout(() => {
-        hide(this.hand);
-        show(this.smasher);
+        dom.hide(this.hand);
+        dom.show(this.smasher);
         complete?.();
       }, SMASHING_TRANS_TIME);
     }, RAISING_TRANS_TIME);
@@ -79,15 +79,15 @@ abstract class HandAnimation {
     this.updateState({ name: 'LOSING' });
 
     this.timeoutId = window.setTimeout(() => {
-      hide(this.hand);
+      dom.hide(this.hand);
       complete?.();
     }, LOSING_TRANS_TIME);
   }
 
   reset(): void {
     this.updateState({ name: 'PLAYING', progress: 0 });
-    show(this.hand);
-    hide(this.smasher);
+    dom.show(this.hand);
+    dom.hide(this.smasher);
   }
 
   attachResizeHandler(): void {
@@ -210,20 +210,20 @@ export class Animations {
   private theirHand: TheirHand;
 
   constructor() {
-    this.unsmashed = $('#unsmashed')!;
-    this.smashed = $('#smashed')!;
-    this.container = $('#gameContainer')!;
-    this.flashElement = $('#flash')!;
+    this.unsmashed = dom.select('#unsmashed')!;
+    this.smashed = dom.select('#smashed')!;
+    this.container = dom.select('#gameContainer')!;
+    this.flashElement = dom.select('#flash')!;
 
     this.yourHand = new YourHand(
-      $('#yourHand')!,
-      $('#yourSmasher')!,
+      dom.select('#yourHand')!,
+      dom.select('#yourSmasher')!,
       this.container,
     );
 
     this.theirHand = new TheirHand(
-      $('#theirHand')!,
-      $('#theirSmasher')!,
+      dom.select('#theirHand')!,
+      dom.select('#theirSmasher')!,
       this.container,
     );
   }
@@ -240,15 +240,15 @@ export class Animations {
     if (youWon) {
       this.theirHand.runLoseAnimation();
       this.yourHand.runWinAnimation(() => {
-        hide(this.unsmashed);
-        show(this.smashed);
+        dom.hide(this.unsmashed);
+        dom.show(this.smashed);
         complete?.();
       });
     } else {
       this.yourHand.runLoseAnimation();
       this.theirHand.runWinAnimation(() => {
-        hide(this.unsmashed);
-        show(this.smashed);
+        dom.hide(this.unsmashed);
+        dom.show(this.smashed);
         complete?.();
       });
     }
@@ -257,15 +257,15 @@ export class Animations {
   reset(): void {
     this.yourHand.reset();
     this.theirHand.reset();
-    hide(this.smashed);
-    show(this.unsmashed);
+    dom.hide(this.smashed);
+    dom.show(this.unsmashed);
   }
 
   flash(): void {
     clearTimeout(this.flashTimeoutId);
-    show(this.flashElement);
+    dom.show(this.flashElement);
     this.flashTimeoutId = window.setTimeout(() => {
-      hide(this.flashElement);
+      dom.hide(this.flashElement);
     }, FLASH_DURATION);
   }
 

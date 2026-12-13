@@ -1,109 +1,103 @@
-import { $, $$, fadeIn, hide, offMouseDown, onClick, onEnter, onMouseDown, onReady, setHtml, setHtmlAll, show } from './dom.js';
-import { PageManager } from './state.js';
+import * as dom from './dom.js';
+import { PageManager } from './page.js';
 import { Animations } from './animations.js';
 import { Game } from './game.js';
 
-onReady(() => {
-  const mainPages = new PageManager($$('body > div.page'));
-
-  // When all images are loaded, switch to the menu page
+dom.onReady(() => {
+  const mainPages = new PageManager(dom.selectMany('body > div.page'));
   mainPages.switch('menu');
 
-  // MENU ----------------------------------------------------------
-  onClick($('#menuToStory'), () => {
+  dom.onClick(dom.select('#menuToStory'), () => {
     mainPages.switch('story');
   });
 
-  onClick($('#menuToGame'), () => {
+  dom.onClick(dom.select('#menuToGame'), () => {
     mainPages.switch('game');
   });
 
-  onClick($('#openHelp'), (event) => {
+  dom.onClick(dom.select('#openHelp'), (event) => {
     event.stopPropagation();
-    $('#helpModal')?.classList.add('visible');
-    $('#tint')?.classList.add('visible');
+    dom.select('#helpModal')?.classList.add('visible');
+    dom.select('#tint')?.classList.add('visible');
 
-    onClick(
-      $('body'),
+    dom.onClick(
+      dom.select('body'),
       () => {
-        $('#helpModal')?.classList.remove('visible');
-        $('#tint')?.classList.remove('visible');
+        dom.select('#helpModal')?.classList.remove('visible');
+        dom.select('#tint')?.classList.remove('visible');
       },
       { once: true },
     );
   });
 
-  // STORY ---------------------------------------------------------
-  onClick($('#storyToMenu'), () => {
+  dom.onClick(dom.select('#storyToMenu'), () => {
     mainPages.switch('menu');
   });
 
-  // GAME ----------------------------------------------------------
-  let WIN_CLICKS = 1;
-
-  const gamePages = new PageManager($$('div#game div.state'));
+  const gamePages = new PageManager(dom.selectMany('div#game div.state'));
   const animations = new Animations();
-  let g: Game | null = null;
+  let game: Game | null = null;
+  let winClicks = 1;
 
   const updateYourClicks = (yourClicks: number) => {
-    animations.updateYourProgress(yourClicks / WIN_CLICKS);
+    animations.updateYourProgress(yourClicks / winClicks);
   };
 
   const updateTheirClicks = (theirClicks: number) => {
-    animations.updateTheirProgress(theirClicks / WIN_CLICKS);
+    animations.updateTheirProgress(theirClicks / winClicks);
   };
 
   const playingMouseDown = () => {
-    if (g) {
-      g.click();
+    if (game) {
+      game.click();
       animations.flash();
-      updateYourClicks(g.count);
+      updateYourClicks(game.count);
     }
   };
 
   const initNewGame = (name: string) => {
-    g = new Game(name);
+    game = new Game(name);
 
-    g.onConnected = () => {
-      setHtml($('#matching > h2'), 'matching...');
+    game.onConnected = () => {
+      dom.setHtml(dom.select('#matching > h2'), 'matching...');
     };
 
-    g.onWinCount = (count) => {
+    game.onWinCount = (count) => {
       console.log('win count ' + count);
-      WIN_CLICKS = count;
-      if (WIN_CLICKS < 1) {
-        WIN_CLICKS = 1;
+      winClicks = count;
+      if (winClicks < 1) {
+        winClicks = 1;
       }
     };
 
-    g.onMatched = (opponentName) => {
-      setHtmlAll($$('.theirName'), opponentName);
+    game.onMatched = (opponentName) => {
+      dom.setHtmlMany(dom.selectMany('.theirName'), opponentName);
       gamePages.switch('counting');
     };
 
-    g.onCountDown = (value) => {
-      setHtml($('#count > h1'), value.toString());
+    game.onCountDown = (value) => {
+      dom.setHtml(dom.select('#count > h1'), value.toString());
     };
 
-    g.onPlaying = () => {
+    game.onPlaying = () => {
       gamePages.switch('playing');
     };
 
-    g.onClickCount = (yourClicks, theirClicks) => {
+    game.onClickCount = (yourClicks, theirClicks) => {
       updateYourClicks(yourClicks);
       updateTheirClicks(theirClicks);
     };
 
-    g.onGameOver = (youWon) => {
+    game.onGameOver = (youWon) => {
       animations.gameOver(youWon, () => {
         if (youWon) {
-          show($('#youWin'));
+          dom.show(dom.select('#youWin'));
         } else {
-          show($('#youLose'));
+          dom.show(dom.select('#youLose'));
         }
-        fadeIn($('#gameOverBanner'));
+        dom.fadeIn(dom.select('#gameOverBanner'));
       });
-      offMouseDown(playingMouseDown);
+      dom.offMouseDown(playingMouseDown);
     };
   };
 
@@ -113,58 +107,58 @@ onReady(() => {
   mainPages.child('game', gamePages);
 
   gamePages.afterShow('naming', () => {
-    $('input#name')?.focus();
+    dom.select('input#name')?.focus();
   });
 
   gamePages.beforeShow('matching', () => {
-    setHtml($('#matching > h2'), 'connecting...');
+    dom.setHtml(dom.select('#matching > h2'), 'connecting...');
   });
 
   gamePages.beforeShow('counting', () => {
-    setHtml($('#count > h1'), '');
+    dom.setHtml(dom.select('#count > h1'), '');
   });
 
   gamePages.beforeShow('playing', () => {
-    onMouseDown(playingMouseDown);
+    dom.onMouseDown(playingMouseDown);
 
-    hide($('#youWin'));
-    hide($('#youLose'));
-    hide($('#gameOverBanner'));
+    dom.hide(dom.select('#youWin'));
+    dom.hide(dom.select('#youLose'));
+    dom.hide(dom.select('#gameOverBanner'));
 
     animations.reset();
     animations.attachResizeHandler();
   });
 
   gamePages.beforeHide('playing', () => {
-    offMouseDown(playingMouseDown);
+    dom.offMouseDown(playingMouseDown);
     animations.detachResizeHandler();
 
-    if (g !== null) {
-      g.quit();
-      g = null;
+    if (game !== null) {
+      game.quit();
+      game = null;
     }
   });
 
-  onClick($('button#gameToMenu'), (event) => {
+  dom.onClick(dom.select('button#gameToMenu'), (event) => {
     mainPages.switch('menu');
     event.stopPropagation();
   });
 
-  onEnter($('input#name'), () => {
-    $('button#namingDone')?.click();
+  dom.onEnter(dom.select('input#name'), () => {
+    dom.select('button#namingDone')?.click();
   });
 
-  onClick($('button#namingDone'), () => {
-    const nameInput = $('input#name') as HTMLInputElement;
+  dom.onClick(dom.select('button#namingDone'), () => {
+    const nameInput = dom.select('input#name') as HTMLInputElement;
     const name = nameInput.value;
-    setHtmlAll($$('.yourName'), name);
+    dom.setHtmlMany(dom.selectMany('.yourName'), name);
 
     initNewGame(name);
 
     gamePages.switch('matching');
   });
 
-  onClick($('#playAgain'), () => {
+  dom.onClick(dom.select('#playAgain'), () => {
     gamePages.switch('naming');
   });
 });
