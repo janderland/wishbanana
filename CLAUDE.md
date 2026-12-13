@@ -56,7 +56,7 @@ Server tests use Deno's `@std/testing` with spy mocks and FakeTime. The `env()` 
 
 ## Important Notes
 - **Message sync is critical**: Client `messages.ts` and server `message.ts` must stay in sync
-- **Client WebSocket URL**: `wss://wishbanana.exe.xyz` (the exe.dev VM's proxy URL) in production, `ws://localhost:8000` when the page is served from localhost. Renaming or replacing the VM requires updating `client/src/game.ts`
+- **Client WebSocket URL**: `wss://wishbanana.exe.xyz` (the exe.dev VM's proxy URL) in production (served over HTTPS by GitHub Pages). When the page is served over plain HTTP, it connects to `ws://<same host>:8000`, so a local copy works from this machine or from a phone on the LAN (`http://<mac-ip>:8080`; both dev servers listen on all interfaces). Renaming or replacing the VM requires updating `client/src/game.ts`
 - **Deployment**: Server runs as a Docker container (`deploy/Dockerfile`) managed by systemd on the exe.dev VM `wishbanana`. Client is on GitHub Pages. See Deployment below
 - **Single player testing**: `deno task serve` in `/server` sets `WB_SINGLE_PLAYER=1`, so each connection plays against the auto-responding bot. Any value enables it; only presence is checked
 
