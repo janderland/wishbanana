@@ -1,6 +1,18 @@
 /*
-  This stylesheet follows SMACSS principles.
-  https://smacss.com
+  This stylesheet follows SMACSS principles (https://smacss.com), with
+  its rules in these categories:
+
+  - Base: defaults for plain elements, using element selectors only.
+  - Layout: the pages and the major parts of each. Layouts that appear
+    once are styled by ID.
+  - Module: reusable components, styled by class. A variation of a
+    module is a subclass named after it, such as .banana-fill.
+  - State: how something looks in a state, such as .is-visible. These
+    are classes toggled by the scripts, and they may use !important so
+    they win over the ID and class rules they modify.
+
+  Theme rules aren't used; the shared colors are the variables in :root.
+  Animations (@keyframes) are kept in their own section at the end.
 */
 
 :root {
@@ -9,11 +21,21 @@
 
   /* Drop shadow for buttons and inputs, like the soft shadow under the headers. */
   --drop-shadow: 0 8px 6px rgba(0,0,0,.5);
+
+  /*
+   The soft shadow under the 3D headings, below their grey layers. It's
+   smaller on small screens, unlike --drop-shadow.
+   */
+  --heading-drop-shadow: 0 8px 6px rgba(0,0,0,.5);
+
+  @media (max-width: 600px) {
+    --heading-drop-shadow: 0 6px 4px rgba(0,0,0,.4);
+  }
 }
 
 
 /* --------------------------------------------------------------------------
-   Base Styles
+   Base
    -------------------------------------------------------------------------- */
 
 html, body {
@@ -34,8 +56,8 @@ html {
 /*
   By default nothing is selectable. Without this, rapid taps during
   play select text (seen in Firefox for Android). The exceptions are
-  the name input, so it can be typed in and edited, and the text of
-  the story and the title, so they can be copied.
+  the name input, so it can be typed in and edited, and the
+  title and story text (see their layouts), so they can be copied.
 */
 * {
   -webkit-user-select: none;
@@ -43,69 +65,26 @@ html {
   -webkit-touch-callout: none;
 }
 
-input,
-#title,
-#title *,
-#storyContent,
-#storyContent :not(button) {
-  -webkit-user-select: text;
-  user-select: text;
-  -webkit-touch-callout: default;
-}
-
-#sharedBackground {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: -1;
+h1,
+h2 {
+  font-weight: normal;
+  color: var(--primary);
+  /* Adding multiple shadows to make 3D text */
+  text-shadow:
+    0 1px  0 #ccc,
+    0 2px  0 #c9c9c9,
+    0 3px  0 #bbb,
+    0 4px  0 #b9b9b9,
+    0 5px  0 #aaa,
+    var(--heading-drop-shadow);
 }
 
 h1 {
   font-size: 15vmin;
-  font-weight: normal;
-  color: var(--primary);
-  /* Adding multiple shadows to make 3D text */
-  text-shadow:
-    0 1px  0 #ccc,
-    0 2px  0 #c9c9c9,
-    0 3px  0 #bbb,
-    0 4px  0 #b9b9b9,
-    0 5px  0 #aaa,
-    0 8px  6px rgba(0,0,0,.5);
-
-  @media (max-width: 600px) {
-    text-shadow:
-      0 1px  0 #ccc,
-      0 2px  0 #c9c9c9,
-      0 3px  0 #bbb,
-      0 4px  0 #b9b9b9,
-      0 5px  0 #aaa,
-      0 6px  4px rgba(0,0,0,.4);
-  }
 }
 
 h2 {
   font-size: 10vmin;
-  font-weight: normal;
-  color: var(--primary);
-  /* Adding multiple shadows to make 3D text */
-  text-shadow:
-    0 1px  0 #ccc,
-    0 2px  0 #c9c9c9,
-    0 3px  0 #bbb,
-    0 4px  0 #b9b9b9,
-    0 5px  0 #aaa,
-    0 8px  6px rgba(0,0,0,.5);
-
-  @media (max-width: 600px) {
-    text-shadow:
-      0 1px  0 #ccc,
-      0 2px  0 #c9c9c9,
-      0 3px  0 #bbb,
-      0 4px  0 #b9b9b9,
-      0 5px  0 #aaa,
-      0 6px  4px rgba(0,0,0,.4);
-  }
 }
 
 button {
@@ -120,6 +99,10 @@ button {
   box-shadow: var(--drop-shadow);
 }
 
+button:hover {
+  box-shadow: inset 0 0 5px white, var(--drop-shadow);
+}
+
 input {
   font-family: inherit;
   font-size: 6vmin;
@@ -128,17 +111,43 @@ input {
   text-align: center;
   padding: 10px;
   box-shadow: var(--drop-shadow);
+
+  /* Selectable, so it can be typed in and edited (see the rule on *). */
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
 }
 
 
 /* --------------------------------------------------------------------------
-   State - Interactive States
+   Layout - Shared
    -------------------------------------------------------------------------- */
 
-button:hover {
-  box-shadow: inset 0 0 5px white, var(--drop-shadow);
+.page {
+  width: 80vw;
+  height: 100dvh;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 300ms ease-in-out, visibility 300ms;
 }
 
+.state {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 300ms ease-in-out, visibility 300ms;
+}
+
+#sharedBackground {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+}
 
 /* --------------------------------------------------------------------------
    Layout - Loading Page
@@ -161,31 +170,12 @@ button:hover {
    Layout - Menu Page
    -------------------------------------------------------------------------- */
 
-/*
-  The menu is a column: the title, the banana, then the buttons. The
-  banana takes whatever height is left between the other two.
-*/
 #menu {
   width: 100vw;
   display: flex;
   flex-direction: column;
   align-items: center;
 
-  /*
-   Fill the space left between the title and buttons, keeping the
-   art's proportions. This replaces the absolute centering that
-   .banana uses in the game.
-   */
-  & .banana {
-    position: static;
-    transform: none;
-    flex: 1 1 0;
-    min-height: 0;
-    width: 100%;
-    height: auto;
-    max-height: none;
-    object-fit: contain;
-  }
 }
 
 #title {
@@ -219,15 +209,17 @@ button:hover {
     margin: 0;
     line-height: 1;
 
-    /* The same 3D text-shadow as other h1s, with a larger drop shadow, at every screen size. */
-    text-shadow:
-      0 1px  0 #ccc,
-      0 2px  0 #c9c9c9,
-      0 3px  0 #bbb,
-      0 4px  0 #b9b9b9,
-      0 5px  0 #aaa,
-      0 13px 10px rgba(0,0,0,.65);
+    /* A larger drop shadow than other headings, at every screen size. */
+    --heading-drop-shadow: 0 13px 10px rgba(0,0,0,.65);
   }
+}
+
+/* The title can be selected and copied (see the base rule on *). */
+#title,
+#title * {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
 }
 
 #menuButtons {
@@ -257,11 +249,6 @@ button:hover {
   transition: opacity 300ms ease-in-out, visibility 300ms;
 }
 
-#helpModal.visible {
-  opacity: 1;
-  visibility: visible;
-}
-
 #tint {
   position: absolute;
   height: 100%;
@@ -272,11 +259,6 @@ button:hover {
   opacity: 0;
   visibility: hidden;
   transition: opacity 300ms ease-in-out, visibility 300ms;
-}
-
-#tint.visible {
-  opacity: 1;
-  visibility: visible;
 }
 
 
@@ -306,6 +288,15 @@ button:hover {
   text-align: center;
   font-size: 10vh;
   color: var(--primary);
+}
+
+
+/* The story can be selected and copied, except its back button (see the base rule on *). */
+#storyContent,
+#storyContent :not(button) {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
 }
 
 
@@ -497,7 +488,7 @@ button:hover {
 
 
 /* --------------------------------------------------------------------------
-   Modules - Reusable Components
+   Module
    -------------------------------------------------------------------------- */
 
 .back {
@@ -508,35 +499,6 @@ button:hover {
   font-size: 5vmin;
 }
 
-.page {
-  width: 80vw;
-  height: 100dvh;
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  overflow: hidden;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 300ms ease-in-out, visibility 300ms;
-}
-
-.page.visible {
-  opacity: 1;
-  visibility: visible;
-}
-
-.state {
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 300ms ease-in-out, visibility 300ms;
-}
-
-.state.visible {
-  opacity: 1;
-  visibility: visible;
-}
-
 .banana {
   position: absolute;
   top: 50%;
@@ -545,6 +507,23 @@ button:hover {
   height: 40vmax;
   max-width: 100%;
   max-height: 100%;
+}
+
+/*
+  Subclass: fills the space its flex container gives it, keeping the
+  art's proportions, instead of the absolute centering above. Used for
+  the menu banana, which takes the height left between the title and
+  buttons.
+*/
+.banana-fill {
+  position: static;
+  transform: none;
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  object-fit: contain;
 }
 
 /*
@@ -663,6 +642,20 @@ button:hover {
     transform: none;
     bottom: 5vmin;
   }
+}
+
+
+/* --------------------------------------------------------------------------
+   State
+   -------------------------------------------------------------------------- */
+
+/*
+  Shown. Pages, game states, the help box and its tint are hidden by
+  default, and fade in when the scripts add this class.
+*/
+.is-visible {
+  opacity: 1 !important;
+  visibility: visible !important;
 }
 
 

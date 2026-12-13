@@ -17,14 +17,14 @@ dom.onReady(() => {
 
   dom.onClick(dom.select('#openHelp'), (event) => {
     event.stopPropagation();
-    dom.select('#helpModal')?.classList.add('visible');
-    dom.select('#tint')?.classList.add('visible');
+    dom.select('#helpModal')?.classList.add('is-visible');
+    dom.select('#tint')?.classList.add('is-visible');
 
     dom.onClick(
       dom.select('body'),
       () => {
-        dom.select('#helpModal')?.classList.remove('visible');
-        dom.select('#tint')?.classList.remove('visible');
+        dom.select('#helpModal')?.classList.remove('is-visible');
+        dom.select('#tint')?.classList.remove('is-visible');
       },
       { once: true },
     );
