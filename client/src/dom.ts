@@ -1,3 +1,7 @@
+// This project was original built using jQuery. This file
+// is the subset of jQuery functionality the project used
+// built upon the vanilla DOM API.
+
 export function select(selector: string): HTMLElement | null {
   return document.querySelector(selector);
 }
