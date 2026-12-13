@@ -1,4 +1,12 @@
-import { Counting, Done, Game, Gaming, Naming, State } from "./game.ts";
+import {
+  Counting,
+  Done,
+  Game,
+  Gaming,
+  Naming,
+  NullState,
+  State,
+} from "./game.ts";
 import { Socket } from "./websocket.ts";
 import { Message, MsgType, serialize } from "./message.ts";
 import { assertSpyCall, assertSpyCalls, spy } from "@std/testing/mock";
@@ -31,8 +39,9 @@ class TestPlayer implements Socket {
   }
 }
 
-// Initializes the game with spying players, runs the
-// given test and ensures the game stops before exiting.
+// Initializes the game with spying players, starts it in the
+// state built by init, runs the given test and ensures the
+// game stops before exiting.
 function env(
   init: (g: Game) => State,
   fn: (tm: FakeTime, g: Game, p1: TestPlayer, p2: TestPlayer) => void,
@@ -40,7 +49,8 @@ function env(
   const tm = new FakeTime();
   const p1 = new TestPlayer();
   const p2 = new TestPlayer();
-  const g = new Game("test", p1, p2, init);
+  const g = new Game("test", p1, p2);
+  g.update(init(g));
 
   try {
     fn(tm, g, p1, p2);
@@ -51,6 +61,26 @@ function env(
 }
 
 Deno.test("game", async (t) => {
+  await t.step("null", () => {
+    const tm = new FakeTime();
+    try {
+      const p1 = new TestPlayer();
+      const p2 = new TestPlayer();
+      const g = new Game("test", p1, p2);
+
+      // An unstarted game sends nothing and ignores messages.
+      p1.sendMsgToServer({ id: MsgType.NAME, name: "p1" });
+      p2.sendMsgToServer({ id: MsgType.CLICK });
+      tm.tick(10000);
+
+      p1.assertNoMsgForPlayer();
+      p2.assertNoMsgForPlayer();
+      assertInstanceOf(g.state, NullState);
+    } finally {
+      tm.restore();
+    }
+  });
+
   await t.step("naming", () => {
     env((g: Game) => new Naming(g), (_tm, g, p1, p2) => {
       p1.assertMsgForPlayer(0, { id: MsgType.WINCOUNT, count: 50 });
@@ -154,6 +184,37 @@ Deno.test("game", async (t) => {
     { name: "counting", init: (g: Game) => new Counting(g) },
     { name: "gaming", init: (g: Game) => new Gaming(g) },
   ];
+
+  await t.step("constructors have no side effects", () => {
+    env((g: Game) => new Gaming(g), (tm, g, p1, p2) => {
+      new Naming(g);
+      new Counting(g);
+      new Gaming(g);
+      new Done(g, 0);
+      tm.tick(10000);
+
+      // Only the started Gaming state's CLICKCOUNTs are sent.
+      assertSpyCalls(p1.send, 33);
+      assertSpyCalls(p2.send, 33);
+      assertInstanceOf(g.state, Gaming);
+    });
+  });
+
+  await t.step("both players close", () => {
+    env((g: Game) => new Gaming(g), (_tm, g, p1, p2) => {
+      p1.sendCloseToServer();
+      p2.assertMsgForPlayer(0, { id: MsgType.GAMEOVER, won: true });
+      assertInstanceOf(g.state, Done);
+
+      // The second disconnect requests Done again, which
+      // is rejected, so no second GAMEOVER is sent. The
+      // closed p1 was replaced by a null socket.
+      p2.sendCloseToServer();
+      assertSpyCalls(p1.send, 0);
+      assertSpyCalls(p2.send, 1);
+      assertInstanceOf(g.state, Done);
+    });
+  });
 
   await t.step("close", async (t) => {
     for (let i = 0; i < tests.length; i++) {
