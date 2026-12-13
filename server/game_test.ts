@@ -7,11 +7,11 @@ import {
   NullState,
   State,
 } from "./game.ts";
-import { Socket } from "./websocket.ts";
+import { Socket, SocketListenerMap } from "./websocket.ts";
 import { Message, MsgType, serialize } from "./message.ts";
 import { assertSpyCall, assertSpyCalls, spy } from "@std/testing/mock";
 import { FakeTime } from "@std/testing/time";
-import { assertInstanceOf } from "@std/assert";
+import { assertEquals, assertInstanceOf } from "@std/assert";
 
 class TestPlayer implements Socket {
   send = spy();
@@ -26,16 +26,25 @@ class TestPlayer implements Socket {
   }
 
   sendMsgToServer(msg: Message) {
-    const listener = this.addEventListener.calls[0].args[1];
-    listener({ data: serialize(msg) });
+    this.listener("message")({ data: serialize(msg) });
   }
 
   sendCloseToServer() {
-    this.addEventListener.calls[1].args[1]();
+    this.listener("close")();
   }
 
   sendErrorToServer() {
-    this.addEventListener.calls[2].args[1]();
+    this.listener("error")();
+  }
+
+  // Returns the listener the game added for the given event type,
+  // regardless of the order in which listeners were added.
+  private listener<K extends keyof SocketListenerMap>(
+    type: K,
+  ): SocketListenerMap[K] {
+    const calls = this.addEventListener.calls.filter((c) => c.args[0] === type);
+    assertEquals(calls.length, 1, `expected one '${type}' listener`);
+    return calls[0].args[1];
   }
 }
 
