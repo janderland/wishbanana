@@ -22,9 +22,9 @@ export class PageManager {
       child.switch('');
     }
 
-    // Hide all elements (remove visible class)
+    // Hide all elements (remove the is-visible class)
     this.elements.forEach((el) => {
-      (el as HTMLElement).classList.remove('visible');
+      (el as HTMLElement).classList.remove('is-visible');
     });
 
     // Show new page
@@ -32,7 +32,7 @@ export class PageManager {
 
     const targetElement = this.elements.find((el) => el.id === stateName);
     if (targetElement) {
-      (targetElement as HTMLElement).classList.add('visible');
+      (targetElement as HTMLElement).classList.add('is-visible');
     }
 
     this.currentPage = stateName;
