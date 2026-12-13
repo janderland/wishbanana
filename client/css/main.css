@@ -190,21 +190,6 @@ input {
    */
   max-width: 70vw;
 
-  /*
-   Paint over the banana, which comes after the title. Positioning is
-   enough: positioned elements paint above unpositioned ones like the
-   banana. No z-index, so the help tint and box, which come later, still
-   paint over the title.
-   */
-  position: relative;
-
-  /*
-   A negative bottom margin pulls the banana up under the title, so
-   the title overlaps it slightly. The banana art has empty space
-   above it in its image, so the margin is larger than the overlap.
-   */
-  margin-bottom: -10vh;
-
   & h1 {
     margin: 0;
     line-height: 1;
