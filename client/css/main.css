@@ -519,7 +519,19 @@ button:hover {
 .lights {
   background-color: #547aff;
   background-image: url('../assets/lights.svg');
-  animation: scrollingFrames 1s linear infinite;
+
+  /*
+   Unlike the other scrolling backgrounds, the lights scroll by moving
+   the background image rather than the element. They sit inside the
+   animated #playingBackground, and on iOS (every iOS browser uses
+   WebKit) an element moving with transform inside another animated
+   element flashes. Moving the image repaints each frame, so the
+   element is no wider than its container, and drops the GPU hints.
+   */
+  width: 100%;
+  animation: lightsFrames 1s linear infinite;
+  transform: none;
+  will-change: auto;
 }
 
 .playingNames {
@@ -599,6 +611,12 @@ button:hover {
   /* Move 500px because thats the size of the repeating backgrounds */
   0%      { transform: translate3d(-500px, 0, 0); }
   100%    { transform: translate3d(0, 0, 0); }
+}
+
+/* The same motion as scrollingFrames, by moving the background image. */
+@keyframes lightsFrames {
+  0%      { background-position: -500px 0; }
+  100%    { background-position: 0 0; }
 }
 
 @keyframes playingBackgroundFrames {
