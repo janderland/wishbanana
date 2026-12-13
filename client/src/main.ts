@@ -5,11 +5,8 @@ import { Game } from './game.js';
 
 onReady(() => {
   const mainPages = new PageManager(selectMany('body > div.page'));
-
-  // When all images are loaded, switch to the menu page
   mainPages.switch('menu');
 
-  // MENU ----------------------------------------------------------
   onClick(select('#menuToStory'), () => {
     mainPages.switch('story');
   });
@@ -33,68 +30,65 @@ onReady(() => {
     );
   });
 
-  // STORY ---------------------------------------------------------
   onClick(select('#storyToMenu'), () => {
     mainPages.switch('menu');
   });
 
-  // GAME ----------------------------------------------------------
-  let WIN_CLICKS = 1;
-
   const gamePages = new PageManager(selectMany('div#game div.state'));
   const animations = new Animations();
-  let g: Game | null = null;
+  let game: Game | null = null;
+  let winClicks = 1;
 
   const updateYourClicks = (yourClicks: number) => {
-    animations.updateYourProgress(yourClicks / WIN_CLICKS);
+    animations.updateYourProgress(yourClicks / winClicks);
   };
 
   const updateTheirClicks = (theirClicks: number) => {
-    animations.updateTheirProgress(theirClicks / WIN_CLICKS);
+    animations.updateTheirProgress(theirClicks / winClicks);
   };
 
   const playingMouseDown = () => {
-    if (g) {
-      g.click();
+    if (game) {
+      game.click();
       animations.flash();
-      updateYourClicks(g.count);
+      updateYourClicks(game.count);
     }
   };
 
   const initNewGame = (name: string) => {
-    g = new Game(name);
+    game = new Game(name);
 
-    g.onConnected = () => {
+    game.onConnected = () => {
       setHtml(select('#matching > h2'), 'matching...');
     };
 
-    g.onWinCount = (count) => {
+    game.onWinCount = (count) => {
       console.log('win count ' + count);
-      WIN_CLICKS = count;
-      if (WIN_CLICKS < 1) {
-        WIN_CLICKS = 1;
+      winClicks = count;
+      if (winClicks < 1) {
+        winClicks = 1;
       }
     };
 
-    g.onMatched = (opponentName) => {
+    game.onMatched = (opponentName) => {
       setHtmlMany(selectMany('.theirName'), opponentName);
       gamePages.switch('counting');
     };
 
-    g.onCountDown = (value) => {
+    game.onCountDown = (value) => {
       setHtml(select('#count > h1'), value.toString());
     };
 
-    g.onPlaying = () => {
+    game.onPlaying = () => {
       gamePages.switch('playing');
     };
 
-    g.onClickCount = (yourClicks, theirClicks) => {
+    game.onClickCount = (yourClicks, theirClicks) => {
       updateYourClicks(yourClicks);
       updateTheirClicks(theirClicks);
     };
 
-    g.onGameOver = (youWon) => {
+    game.onGameOver = (youWon) => {
       animations.gameOver(youWon, () => {
         if (youWon) {
           show(select('#youWin'));
@@ -139,9 +133,9 @@ onReady(() => {
     offMouseDown(playingMouseDown);
     animations.detachResizeHandler();
 
-    if (g !== null) {
-      g.quit();
-      g = null;
+    if (game !== null) {
+      game.quit();
+      game = null;
     }
   });
 
