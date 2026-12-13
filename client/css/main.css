@@ -21,6 +21,16 @@
 
   /* Drop shadow for buttons and inputs, like the soft shadow under the headers. */
   --drop-shadow: 0 8px 6px rgba(0,0,0,.5);
+
+  /*
+   The soft shadow under the 3D headings, below their grey layers. It's
+   smaller on small screens, unlike --drop-shadow.
+   */
+  --heading-drop-shadow: 0 8px 6px rgba(0,0,0,.5);
+
+  @media (max-width: 600px) {
+    --heading-drop-shadow: 0 6px 4px rgba(0,0,0,.4);
+  }
 }
 
 
@@ -55,8 +65,8 @@ html {
   -webkit-touch-callout: none;
 }
 
-h1 {
-  font-size: 15vmin;
+h1,
+h2 {
   font-weight: normal;
   color: var(--primary);
   /* Adding multiple shadows to make 3D text */
@@ -66,41 +76,15 @@ h1 {
     0 3px  0 #bbb,
     0 4px  0 #b9b9b9,
     0 5px  0 #aaa,
-    0 8px  6px rgba(0,0,0,.5);
+    var(--heading-drop-shadow);
+}
 
-  @media (max-width: 600px) {
-    text-shadow:
-      0 1px  0 #ccc,
-      0 2px  0 #c9c9c9,
-      0 3px  0 #bbb,
-      0 4px  0 #b9b9b9,
-      0 5px  0 #aaa,
-      0 6px  4px rgba(0,0,0,.4);
-  }
+h1 {
+  font-size: 15vmin;
 }
 
 h2 {
   font-size: 10vmin;
-  font-weight: normal;
-  color: var(--primary);
-  /* Adding multiple shadows to make 3D text */
-  text-shadow:
-    0 1px  0 #ccc,
-    0 2px  0 #c9c9c9,
-    0 3px  0 #bbb,
-    0 4px  0 #b9b9b9,
-    0 5px  0 #aaa,
-    0 8px  6px rgba(0,0,0,.5);
-
-  @media (max-width: 600px) {
-    text-shadow:
-      0 1px  0 #ccc,
-      0 2px  0 #c9c9c9,
-      0 3px  0 #bbb,
-      0 4px  0 #b9b9b9,
-      0 5px  0 #aaa,
-      0 6px  4px rgba(0,0,0,.4);
-  }
 }
 
 button {
@@ -225,14 +209,8 @@ input {
     margin: 0;
     line-height: 1;
 
-    /* The same 3D text-shadow as other h1s, with a larger drop shadow, at every screen size. */
-    text-shadow:
-      0 1px  0 #ccc,
-      0 2px  0 #c9c9c9,
-      0 3px  0 #bbb,
-      0 4px  0 #b9b9b9,
-      0 5px  0 #aaa,
-      0 13px 10px rgba(0,0,0,.65);
+    /* A larger drop shadow than other headings, at every screen size. */
+    --heading-drop-shadow: 0 13px 10px rgba(0,0,0,.65);
   }
 }
 
