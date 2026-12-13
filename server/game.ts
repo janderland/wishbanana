@@ -259,7 +259,7 @@ export class Game {
     // directly, the old state must be stopped to clear its timers.
     this.current.stop();
     this.current = next;
-    this.log();
+    this.log("state change");
     this.current.start();
   }
 
@@ -267,9 +267,8 @@ export class Game {
     this.log(`ignored event :: ${JSON.stringify(event)}`);
   }
 
-  private log(msg?: string) {
-    const prefix = `game ${this.id} :: ${this.state.id}`;
-    console.log(msg === undefined ? prefix : `${prefix} :: ${msg}`);
+  private log(msg: string) {
+    console.log(`game ${this.id} :: ${this.state.id} :: ${msg}`);
   }
 
   private onMessage(i: PlayerID) {
