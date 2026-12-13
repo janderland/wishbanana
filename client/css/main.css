@@ -108,18 +108,6 @@ h2 {
   }
 }
 
-h3 {
-  font-size: 8vmin;
-  color: var(--secondary);
-  /* Adding multiple shadows to make 3D text */
-  text-shadow:
-    0 1px 0 #ccc,
-    0 2px 0 #c9c9c9,
-    0 3px 0 #bbb,
-    0 4px 0 #b9b9b9,
-    0 5px 0 #aaa;
-}
-
 button {
   font-family: inherit;
   font-size: 6vmin;
