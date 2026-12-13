@@ -175,6 +175,18 @@ button:hover {
 
 #menu {
   width: 100vw;
+
+  /*
+   The banana's 40vmax height follows the window's width on landscape
+   screens, so on desktop it grows far under the title. Sizing it by
+   the window height instead keeps its overlap with the title (which
+   is placed relative to the window height) the same at any desktop
+   size. On portrait screens 40vmax is the smaller value and applies,
+   as before.
+   */
+  & .banana {
+    height: min(40vmax, 56vh);
+  }
 }
 
 #title {
