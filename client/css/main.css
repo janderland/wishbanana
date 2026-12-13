@@ -200,9 +200,13 @@ button:hover {
    */
   max-width: 70vw;
 
-  /* Paint over the banana, which comes after the title. */
+  /*
+   Paint over the banana, which comes after the title. Positioning is
+   enough: positioned elements paint above unpositioned ones like the
+   banana. No z-index, so the help tint and box, which come later, still
+   paint over the title.
+   */
   position: relative;
-  z-index: 1;
 
   /*
    A negative bottom margin pulls the banana up under the title, so
