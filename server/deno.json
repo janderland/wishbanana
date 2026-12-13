@@ -1,6 +1,6 @@
 {
   "tasks": {
-    "dev": "deno run --watch main.ts"
+    "dev": "WB_SINGLE_PLAYER=1 deno run --watch main.ts"
   },
   "imports": {
     "@std/assert": "jsr:@std/assert@^1.0.19",

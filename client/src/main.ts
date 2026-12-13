@@ -1,5 +1,5 @@
 import { select, selectMany, fadeIn, hide, offMouseDown, onClick, onEnter, onMouseDown, onReady, setHtml, setHtmlMany, show } from './dom.js';
-import { PageManager } from './state.js';
+import { PageManager } from './page.js';
 import { Animations } from './animations.js';
 import { Game } from './game.js';
 
