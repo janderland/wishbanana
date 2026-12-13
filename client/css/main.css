@@ -1,10 +1,8 @@
-/* ==========================================================================
-   WishBanana Stylesheet - Modern CSS
-   ========================================================================== */
+/*
+  This stylesheet follows SMACSS principles.
+  https://smacss.com
+*/
 
-/* --------------------------------------------------------------------------
-   Custom Properties (Variables)
-   -------------------------------------------------------------------------- */
 :root {
   --primary: #CC99FF;
   --secondary: #615865;
@@ -30,16 +28,29 @@ html {
   touch-action: manipulation;
 }
 
+/*
+  Nothing in the game is meant to be selected. Without this, rapid
+  taps during play select text (seen in Firefox for Android). The
+  name input is the exception, so it can still be typed in and edited.
+*/
+* {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+input {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
 #sharedBackground {
   position: fixed;
   top: 0;
   left: 0;
   z-index: -1;
 }
-
-
-/* Headers
-   ======= */
 
 h1 {
   font-size: 15vmin;
@@ -100,10 +111,6 @@ h3 {
     0 4px 0 #b9b9b9,
     0 5px 0 #aaa;
 }
-
-
-/* UI Elements
-   =========== */
 
 button {
   font-family: inherit;
@@ -295,11 +302,18 @@ button:hover {
 #playingBackground {
   position: absolute;
   /*
-   This height and width provides enough room for #playingBackground
-   to rotate but still completely cover the viewport.
+   Centered on the viewport and just big enough to keep covering it
+   while it rotates up to 5 degrees either way (see
+   playingBackgroundFrames): a square of side ~108vmax suffices.
+   Keep this as small as possible. It and its scrolling child are
+   GPU layers that get re-rasterized as they scale, and Safari drops
+   tiles of oversized layers, which shows up as flashing.
    */
-  height: 142vmax;
-  width: 142vmax;
+  height: 110vmax;
+  width: 110vmax;
+  top: 50%;
+  left: 50%;
+  margin: -55vmax 0 0 -55vmax;
 
   /* Rotate it so the background is scrolling from top to bottom. */
   transform: rotate(90deg);
@@ -390,7 +404,6 @@ button:hover {
   width: 100%;
   background-color: #f5f0e6;
   display: none;
-  user-select: none;
 
   & h1 {
     margin: 0;
@@ -457,10 +470,6 @@ button:hover {
   max-height: 100%;
 }
 
-
-/* Scrolling Backgrounds
-   ===================== */
-
 /*
   Div used to display background moving accross the screen.
   An animated background isn't used because browsers currently
@@ -469,9 +478,11 @@ button:hover {
 
 .scrolling {
   position: absolute;
-  /* Width is twice the size of the repeating background */
-  width: 200%;
-  min-width: 1000px;
+  /*
+   Wide enough to cover the container plus one 500px tile, which is
+   all scrollingFrames needs. Wider makes the layer needlessly large.
+   */
+  width: calc(100% + 500px);
   height: 100%;
 
   background-size: 500px 500px;
@@ -494,7 +505,19 @@ button:hover {
 .lights {
   background-color: #547aff;
   background-image: url('../assets/lights.svg');
-  animation: scrollingFrames 1s linear infinite;
+
+  /*
+   Unlike the other scrolling backgrounds, the lights scroll by moving
+   the background image rather than the element. They sit inside the
+   animated #playingBackground, and on iOS (every iOS browser uses
+   WebKit) an element moving with transform inside another animated
+   element flashes. Moving the image repaints each frame, so the
+   element is no wider than its container, and drops the GPU hints.
+   */
+  width: 100%;
+  animation: lightsFrames 1s linear infinite;
+  transform: none;
+  will-change: auto;
 }
 
 .playingNames {
@@ -574,6 +597,12 @@ button:hover {
   /* Move 500px because thats the size of the repeating backgrounds */
   0%      { transform: translate3d(-500px, 0, 0); }
   100%    { transform: translate3d(0, 0, 0); }
+}
+
+/* The same motion as scrollingFrames, by moving the background image. */
+@keyframes lightsFrames {
+  0%      { background-position: -500px 0; }
+  100%    { background-position: 0 0; }
 }
 
 @keyframes playingBackgroundFrames {
