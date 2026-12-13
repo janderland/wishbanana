@@ -1,6 +1,6 @@
 import { deserialize, MsgType, serialize } from "./message.ts";
 
-interface SocketListenerMap {
+export interface SocketListenerMap {
   open: () => void;
   close: () => void;
   error: () => void;
