@@ -6,6 +6,9 @@
 :root {
   --primary: #CC99FF;
   --secondary: #615865;
+
+  /* Drop shadow for buttons and inputs, like the soft shadow under the headers. */
+  --drop-shadow: 0 8px 6px rgba(0,0,0,.5);
 }
 
 
@@ -29,9 +32,10 @@ html {
 }
 
 /*
-  Nothing in the game is meant to be selected. Without this, rapid
-  taps during play select text (seen in Firefox for Android). The
-  name input is the exception, so it can still be typed in and edited.
+  By default nothing is selectable. Without this, rapid taps during
+  play select text (seen in Firefox for Android). The exceptions are
+  the name input, so it can be typed in and edited, and the text of
+  the story and the title, so they can be copied.
 */
 * {
   -webkit-user-select: none;
@@ -39,7 +43,11 @@ html {
   -webkit-touch-callout: none;
 }
 
-input {
+input,
+#title,
+#title *,
+#storyContent,
+#storyContent :not(button) {
   -webkit-user-select: text;
   user-select: text;
   -webkit-touch-callout: default;
@@ -115,21 +123,23 @@ h3 {
 button {
   font-family: inherit;
   font-size: 6vmin;
-  border: max(1px, 0.2vmin) solid black;
+  border: none;
   border-radius: 5px;
   text-align: center;
   background-color: var(--primary);
   padding: 1vmax;
   color: white;
+  box-shadow: var(--drop-shadow);
 }
 
 input {
   font-family: inherit;
   font-size: 6vmin;
-  border: max(1px, 0.2vmin) solid black;
+  border: none;
   border-radius: 5px;
   text-align: center;
   padding: 10px;
+  box-shadow: var(--drop-shadow);
 }
 
 
@@ -138,8 +148,7 @@ input {
    -------------------------------------------------------------------------- */
 
 button:hover {
-  box-shadow: inset 0 0 5px white;
-  border-color: white;
+  box-shadow: inset 0 0 5px white, var(--drop-shadow);
 }
 
 
@@ -166,6 +175,18 @@ button:hover {
 
 #menu {
   width: 100vw;
+
+  /*
+   The banana's 40vmax height follows the window's width on landscape
+   screens, so on desktop it grows far under the title. Sizing it by
+   the window height instead keeps its overlap with the title (which
+   is placed relative to the window height) the same at any desktop
+   size. On portrait screens 40vmax is the smaller value and applies,
+   as before.
+   */
+  & .banana {
+    height: min(40vmax, 56vh);
+  }
 }
 
 #title {
@@ -174,6 +195,17 @@ button:hover {
   transform: translate(-50%, 0);
   top: 8vh;
   text-align: center;
+
+  /* The same 3D text-shadow as other h1s, with a larger drop shadow, at every screen size. */
+  & h1 {
+    text-shadow:
+      0 1px  0 #ccc,
+      0 2px  0 #c9c9c9,
+      0 3px  0 #bbb,
+      0 4px  0 #b9b9b9,
+      0 5px  0 #aaa,
+      0 11px 8px rgba(0,0,0,.5);
+  }
 }
 
 #menuButtons {
@@ -236,12 +268,14 @@ button:hover {
   position: relative;
   width: 80%;
   max-width: 700px;
-  height: 100%;
+  /* A floating window: inset from the top and bottom of the page. */
+  height: calc(100% - 10vh);
   overflow-y: scroll;
   overflow-x: hidden;
-  margin: 0 auto;
+  margin: 5vh auto;
   padding: 0 20px;
-  box-shadow: inset 0px 0px 20px 1px rgba(0,0,0,0.75);
+  border-radius: 16px;
+  box-shadow: var(--drop-shadow);
   background-color: #f5f0e6;
   font-family: 'Caveat Brush', cursive;
   font-size: clamp(16px, 4vw, 32px);
@@ -369,6 +403,14 @@ button:hover {
   position: absolute;
   right: 0;
   bottom: 25%;
+
+  /*
+   Fade out the wrist instead of ending at a hard edge. The art's wrist
+   is cut on a slant, so the gradient runs perpendicular to the cut and
+   reaches full transparency at it. The mask moves with the hand.
+   */
+  -webkit-mask-image: linear-gradient(154deg, black 64%, transparent 80%);
+  mask-image: linear-gradient(154deg, black 64%, transparent 80%);
 }
 
 #theirSmasher {
@@ -382,10 +424,25 @@ button:hover {
   position: absolute;
   left: 0;
   bottom: 0;
+
+  /* Fade out the wrist, as for #theirHand; this art's cut slants the other way. */
+  -webkit-mask-image: linear-gradient(198deg, black 70%, transparent 86%);
+  mask-image: linear-gradient(198deg, black 70%, transparent 86%);
 }
 
 #yourSmasher {
   display: none;
+}
+
+/*
+  Fade out the wrists of the smashing hands shown after a round, like
+  the playing hands. This art's wrists are cut level, so the fade runs
+  straight down and reaches full transparency at the cut.
+*/
+#yourSmasher,
+#theirSmasher {
+  -webkit-mask-image: linear-gradient(to bottom, black 77%, transparent 93%);
+  mask-image: linear-gradient(to bottom, black 77%, transparent 93%);
 }
 
 #clickCover {
