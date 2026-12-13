@@ -268,12 +268,14 @@ button:hover {
   position: relative;
   width: 80%;
   max-width: 700px;
-  height: 100%;
+  /* A floating window: inset from the top and bottom of the page. */
+  height: calc(100% - 10vh);
   overflow-y: scroll;
   overflow-x: hidden;
-  margin: 0 auto;
+  margin: 5vh auto;
   padding: 0 20px;
-  box-shadow: inset 0px 0px 20px 1px rgba(0,0,0,0.75);
+  border-radius: 16px;
+  box-shadow: var(--drop-shadow);
   background-color: #f5f0e6;
   font-family: 'Caveat Brush', cursive;
   font-size: clamp(16px, 4vw, 32px);
