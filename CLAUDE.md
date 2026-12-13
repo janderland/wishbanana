@@ -12,13 +12,13 @@ Wish Banana is a competitive web-based click game where two players race to clic
 ```bash
 deno task build      # Compile TypeScript to dist/
 deno task serve      # Serve the client at http://localhost:8080
-deno task lint       # Run linter
-deno task fmt        # Format code
+deno lint            # Lint src/
+deno fmt             # Format src/
 ```
 
 ### Server (`/server`)
 ```bash
-deno task dev        # Run with watch mode
+deno task serve      # Run on port 8000 in single-player mode, with watch
 deno lint            # Lint all files
 deno test            # Run all tests
 deno test game_test.ts  # Run single test file
@@ -29,17 +29,17 @@ deno test game_test.ts  # Run single test file
 ### Client (`/client/src`)
 - **main.ts** - Entry point, page routing and event orchestration
 - **game.ts** - WebSocket game client (state machine: Connected → Naming → Matched → Playing → GameOver)
-- **state.ts** - PageManager for hierarchical page state management (pages hidden/shown via CSS)
+- **page.ts** - PageManager for hierarchical page state management (pages hidden/shown via CSS)
 - **messages.ts** - Message type definitions (must stay in sync with server)
 - **animations.ts** - Hand animation logic using CSS transforms
-- **dom.ts** - DOM utility helpers
+- **dom.ts** - DOM utility helpers (a small stand-in for the jQuery the client once used): `select`, `selectMany`, `setHtml`, `setHtmlMany`, `show`, `hide`, etc.
 
 ### Server (`/server`)
 - **main.ts** - Entry point, WebSocket server on port 8000
-- **game.ts** - Game state machine (Naming → Counting → Gaming → Done). States are classes implementing `State` interface with RAII pattern (constructors set up timers, `stop()` cleans them up)
-- **match.ts** - MatchMaker pairs players or enables single-player mode via `WB_SINGLE_PLAYER` env var
+- **game.ts** - Game state machine (Naming → Counting → Gaming → Done). States are classes implementing the `State` interface. Constructors must have no side effects; `start()` sends messages and sets up timers, and `stop()` clears them. A `Game` begins in `NullState` and is started with `game.update(new Naming(game))`. `Game.update` is the only place states change: it rejects a new state with the same `id` as the current one (e.g. a second `Done` after a disconnect), otherwise it stops the old state and starts the new one
+- **queue.ts** - Queue pairs connecting players into games, or starts a game immediately in single-player mode (`WB_SINGLE_PLAYER` env var, read in main.ts)
 - **message.ts** - Message types and serialization (must stay in sync with client)
-- **websocket.ts** - WebSocket interface abstraction for mocking in tests
+- **websocket.ts** - `Socket` interface abstraction for mocking in tests, and `NullSocket`, which stands in for a missing player and acts as the single-player bot (answers NAMEPLEASE with a name)
 
 ### Message Protocol
 WebSocket with binary subprotocol "wishbanana". 8 message types (NAMEPLEASE, NAME, MATCHED, COUNTDOWN, CLICK, CLICKCOUNT, GAMEOVER, WINCOUNT) defined in message.ts files on both client and server.
@@ -52,13 +52,13 @@ WebSocket with binary subprotocol "wishbanana". 8 message types (NAMEPLEASE, NAM
 5. First to reach winCount (default 50) wins → GAMEOVER
 
 ## Testing
-Server tests use Deno's `@std/testing` with spy mocks and FakeTime. Tests inject custom state initializers to test specific game scenarios. WebSocket interface abstraction enables mocking.
+Server tests use Deno's `@std/testing` with spy mocks and FakeTime. The `env()` helper in game_test.ts builds a `Game` with two `TestPlayer` mock sockets and starts it in any state by passing that state to `Game.update`. `TestPlayer` records the game's listeners by event type, so tests can simulate messages, closes and errors.
 
 ## Important Notes
 - **Message sync is critical**: Client `messages.ts` and server `message.ts` must stay in sync
 - **Client WebSocket URL**: `wss://wishbanana.exe.xyz` (the exe.dev VM's proxy URL) in production, `ws://localhost:8000` when the page is served from localhost. Renaming or replacing the VM requires updating `client/src/game.ts`
 - **Deployment**: Server runs as a Docker container (`deploy/Dockerfile`) managed by systemd on the exe.dev VM `wishbanana`. Client is on GitHub Pages. See Deployment below
-- **Single player testing**: Set `WB_SINGLE_PLAYER=true` env var to use auto-responding bot
+- **Single player testing**: `deno task serve` in `/server` sets `WB_SINGLE_PLAYER=1`, so each connection plays against the auto-responding bot. Any value enables it; only presence is checked
 
 ## Deployment
 The server runs on an exe.dev VM (default name `wishbanana`, reachable via `ssh wishbanana.exe.xyz`) as a Docker container supervised by systemd (`deploy/wishbanana.service`). The image is built on the VM from `deploy/Dockerfile` with the repo root as the build context; `deploy/Dockerfile.dockerignore` limits the context to `server/`.
