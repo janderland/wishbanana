@@ -1,10 +1,8 @@
-/* ==========================================================================
-   WishBanana Stylesheet - Modern CSS
-   ========================================================================== */
+/*
+  This stylesheet follows SMACSS principles.
+  https://smacss.com
+*/
 
-/* --------------------------------------------------------------------------
-   Custom Properties (Variables)
-   -------------------------------------------------------------------------- */
 :root {
   --primary: #CC99FF;
   --secondary: #615865;
@@ -53,10 +51,6 @@ input {
   left: 0;
   z-index: -1;
 }
-
-
-/* Headers
-   ======= */
 
 h1 {
   font-size: 15vmin;
@@ -117,10 +111,6 @@ h3 {
     0 4px 0 #b9b9b9,
     0 5px 0 #aaa;
 }
-
-
-/* UI Elements
-   =========== */
 
 button {
   font-family: inherit;
@@ -479,10 +469,6 @@ button:hover {
   max-width: 100%;
   max-height: 100%;
 }
-
-
-/* Scrolling Backgrounds
-   ===================== */
 
 /*
   Div used to display background moving accross the screen.
