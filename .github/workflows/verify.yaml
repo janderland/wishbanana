@@ -17,8 +17,8 @@ jobs:
         run: deno test
         working-directory: ./server
       - name: Lint Client
-        run: deno lint src/
-        working-directory: ./client
+        run: deno lint
+        working-directory: ./client/src
       - name: Build Client
         run: deno task build
         working-directory: ./client
