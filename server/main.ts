@@ -1,5 +1,5 @@
 import { Queue } from "./queue.ts";
-import { Game } from "./game.ts";
+import { Game, Naming } from "./game.ts";
 
 const singlePlayer = Deno.env.get("WB_SINGLE_PLAYER") !== undefined;
 const protocol = "wishbanana";
@@ -7,7 +7,8 @@ let gameID = 0;
 let connID = 0;
 
 const queue = new Queue<WebSocket>(singlePlayer, (p1, p2) => {
-  new Game((++gameID).toString(), p1, p2);
+  const game = new Game((++gameID).toString(), p1, p2);
+  game.update(new Naming(game));
 });
 
 function clientIP(req: Request, addr: Deno.NetAddr): string {

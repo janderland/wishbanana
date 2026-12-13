@@ -24,6 +24,27 @@ export interface State {
   update(event: [PlayerID, Message]): State;
 }
 
+// The null state is the game's state before it's started with a call
+// to Game.update. It ignores all messages and has no side effects.
+// Because its ID differs from every other state's, any transition
+// out of it is accepted.
+export class NullState implements State {
+  readonly id = "null";
+
+  constructor(private readonly game: Game) {}
+
+  start(): void {
+  }
+
+  stop(): void {
+  }
+
+  update(event: [PlayerID, Message]): State {
+    this.game.ignored(event);
+    return this;
+  }
+}
+
 // During the naming state, the game asks each player for their name.
 // When both names are received, the game switches to the counting state.
 export class Naming implements State {
@@ -179,8 +200,10 @@ export class Done implements State {
   }
 }
 
+// A game begins in the null state. The caller starts it by passing
+// the first state to update, usually Naming.
 export class Game {
-  private current: State;
+  private current: State = new NullState(this);
   get state(): State {
     return this.current;
   }
@@ -194,7 +217,6 @@ export class Game {
     readonly id: string,
     p1: Socket = new NullSocket(),
     p2: Socket = new NullSocket(),
-    init: (game: Game) => State = (game) => new Naming(game),
   ) {
     this.players[0] = p1;
     this.players[1] = p2;
@@ -207,12 +229,6 @@ export class Game {
 
     p1.addEventListener("error", this.onError(0));
     p2.addEventListener("error", this.onError(1));
-
-    // Initializing the state with this callback allows tests
-    // to start a game in any state. States send messages when
-    // started, so the game must be fully setup before starting.
-    this.current = init(this);
-    this.current.start();
   }
 
   send(i: PlayerID, msg: Message) {
