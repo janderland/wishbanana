@@ -1,16 +1,16 @@
 # Story
 
 For most of the 2010s, I worked for an aerospace company in
-San Diego. I have the fond memories of my coworkers and
-I eating lunch at the campus cafeteria. The group founded
+San Diego. I have fond memories of eating lunch with my
+coworkers at the campus cafeteria. The group spawned
 countless inside jokes and witty one-liners. They made the
 work feel light and the time fly by. I miss these lovely
 people and the joy they brought to me on a daily basis.
 
 This browser game is a tribute to those people and my time
-there. It's based off the absurd idea of using a banana in
+there. It's based on the absurd idea of using a banana in
 a classic superstitious ritual. Rather than having two
-people break a wish-bone, the two would smash each end of
+people break a wishbone, the two would smash each end of
 a banana.
 
 Around the time we came up with this stupid idea, I had been
@@ -19,19 +19,20 @@ I spent the time learning how to use Node.js and building
 the first version of this game.
 
 Below, you can find the original story text shipped with the
-game, written by one of these coworkers. Cheers to all these
+game, written by one of these coworkers. Cheers to all those
 wonderful people and the good times we shared.
 
 ---
 
-It was noon-thirty on a beautiful Tuesday. The banana
-colored sunlight spilled across the peaceful cul-de-sac of
-Via Del Campo Court. Without warning, a determined fist
-belonging to none other than Joyce "Mother Effin'" Kuo arced
-down toward James Whiteside's flash frozen snack cake.
+It was noon-thirty on a beautiful Tuesday. The
+banana-colored sunlight spilled across the peaceful
+cul-de-sac of Via Del Campo Court. Without warning, a
+determined fist belonging to none other than Joyce "Mother
+Effin'" Kuo arced down toward James Whiteside's
+flash-frozen snack cake.
 
 "Wait!" shouted James, with unbridled fear and emotion. He
-snatched the vacuum packed morsel from the table and
+snatched the vacuum-packed morsel from the table and
 clutched it to his heart. "I want to eat this," he said.
 
 Joyce checked her swing and let out a sigh. She still had
@@ -62,7 +63,7 @@ a sizable crowd had gathered.
 balled hands into the fruit.
 
 I wish I could tell you everyone survived. I wish I could
-tell you the peaceful cul-de-sac of Via del Campo Court
+tell you the peaceful cul-de-sac of Via Del Campo Court
 wasn't a vast crater. So I will.
 
 After everyone nursed their banana-related injuries, Jander
