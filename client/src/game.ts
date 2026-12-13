@@ -51,12 +51,12 @@ export class Game {
           break;
 
         case MsgType.NAMEPLEASE:
-          this.changeState(GameState.Naming)
+          this.changeState(GameState.Naming);
           this.ws.send(JSON.stringify({ id: MsgType.NAME, name }));
           break;
 
         case MsgType.MATCHED:
-          this.changeState(GameState.Matched)
+          this.changeState(GameState.Matched);
           this.onMatched?.(message.opponentName);
           break;
 
@@ -65,7 +65,7 @@ export class Game {
             this.onCountDown?.(message.value);
             break;
           }
-          this.changeState(GameState.Playing)
+          this.changeState(GameState.Playing);
           this.onPlaying?.();
           break;
 
@@ -75,7 +75,7 @@ export class Game {
           break;
 
         case MsgType.GAMEOVER:
-          this.changeState(GameState.GameOver)
+          this.changeState(GameState.GameOver);
           this.onGameOver?.(message.won);
           this.quit();
           break;
@@ -85,7 +85,7 @@ export class Game {
 
   private changeState(newState: GameState) {
     if (newState - this.state !== 1) {
-      return
+      return;
     }
     console.log(`game state: ${GameState[newState]}`);
     this.state = newState;
