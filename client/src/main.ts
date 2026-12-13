@@ -1,4 +1,4 @@
-import { selectOne, selectMany, fadeIn, hide, offMouseDown, onClick, onEnter, onMouseDown, onReady, setHtml, setHtmlAll, show } from './dom.js';
+import { selectOne, selectMany, fadeIn, hide, offMouseDown, onClick, onEnter, onMouseDown, onReady, setHtml, setHtmlMany, show } from './dom.js';
 import { PageManager } from './state.js';
 import { Animations } from './animations.js';
 import { Game } from './game.js';
@@ -77,7 +77,7 @@ onReady(() => {
     };
 
     g.onMatched = (opponentName) => {
-      setHtmlAll(selectMany('.theirName'), opponentName);
+      setHtmlMany(selectMany('.theirName'), opponentName);
       gamePages.switch('counting');
     };
 
@@ -157,7 +157,7 @@ onReady(() => {
   onClick(selectOne('button#namingDone'), () => {
     const nameInput = selectOne('input#name') as HTMLInputElement;
     const name = nameInput.value;
-    setHtmlAll(selectMany('.yourName'), name);
+    setHtmlMany(selectMany('.yourName'), name);
 
     initNewGame(name);
 
