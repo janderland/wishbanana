@@ -1,8 +1,8 @@
-export function $(selector: string): HTMLElement | null {
+export function selectOne(selector: string): HTMLElement | null {
   return document.querySelector(selector);
 }
 
-export function $$(selector: string): NodeListOf<HTMLElement> {
+export function selectMany(selector: string): NodeListOf<HTMLElement> {
   return document.querySelectorAll(selector);
 }
 

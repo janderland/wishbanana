@@ -1,4 +1,4 @@
-import { $, hide, show } from './dom.js';
+import { selectOne, hide, show } from './dom.js';
 
 // The angle (degrees) reached by the hand when the
 // winning number of clicks is reached.
@@ -210,20 +210,20 @@ export class Animations {
   private theirHand: TheirHand;
 
   constructor() {
-    this.unsmashed = $('#unsmashed')!;
-    this.smashed = $('#smashed')!;
-    this.container = $('#gameContainer')!;
-    this.flashElement = $('#flash')!;
+    this.unsmashed = selectOne('#unsmashed')!;
+    this.smashed = selectOne('#smashed')!;
+    this.container = selectOne('#gameContainer')!;
+    this.flashElement = selectOne('#flash')!;
 
     this.yourHand = new YourHand(
-      $('#yourHand')!,
-      $('#yourSmasher')!,
+      selectOne('#yourHand')!,
+      selectOne('#yourSmasher')!,
       this.container,
     );
 
     this.theirHand = new TheirHand(
-      $('#theirHand')!,
-      $('#theirSmasher')!,
+      selectOne('#theirHand')!,
+      selectOne('#theirSmasher')!,
       this.container,
     );
   }
