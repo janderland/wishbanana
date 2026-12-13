@@ -70,15 +70,11 @@ Deno.test("game", async (t) => {
   });
 
   await t.step("counting", () => {
-    env((g: Game) => new Counting(g, ["p1", "p2"]), (tm, g, p1, p2) => {
-      p1.assertMsgForPlayer(0, { id: MsgType.MATCHED, opponentName: "p2" });
-      p2.assertMsgForPlayer(0, { id: MsgType.MATCHED, opponentName: "p1" });
-
+    env((g: Game) => new Counting(g), (tm, g, p1, p2) => {
       for (let i = 0; i <= 5; i++) {
         tm.tick(1000);
-        const value = 5 - i;
-        p1.assertMsgForPlayer(i + 1, { id: MsgType.COUNTDOWN, value });
-        p2.assertMsgForPlayer(i + 1, { id: MsgType.COUNTDOWN, value });
+        p1.assertMsgForPlayer(i, { id: MsgType.COUNTDOWN, value: 5 - i });
+        p2.assertMsgForPlayer(i, { id: MsgType.COUNTDOWN, value: 5 - i });
       }
 
       assertInstanceOf(g.state, Gaming);
@@ -155,17 +151,14 @@ Deno.test("game", async (t) => {
 
   const tests: { name: string; init: (g: Game) => State }[] = [
     { name: "naming", init: (g: Game) => new Naming(g) },
-    {
-      name: "counting",
-      init: (g: Game) => new Counting(g, ["p1", "p2"]),
-    },
+    { name: "counting", init: (g: Game) => new Counting(g) },
     { name: "gaming", init: (g: Game) => new Gaming(g) },
   ];
 
   await t.step("constructors have no side effects", () => {
     env((g: Game) => new Gaming(g), (tm, g, p1, p2) => {
       new Naming(g);
-      new Counting(g, ["p1", "p2"]);
+      new Counting(g);
       new Gaming(g);
       new Done(g, 0);
       tm.tick(10000);

@@ -54,24 +54,6 @@ export class Naming implements State {
       return this;
     }
 
-    return new Counting(this.game, this.name);
-  }
-}
-
-// During the counting state, the game tells each player who their
-// opponent is and counts down from 5 to 0, after which the game
-// switches to the gaming state.
-export class Counting implements State {
-  readonly id = "counting";
-  private intervalID?: ReturnType<typeof setInterval>;
-
-  constructor(
-    private readonly game: Game,
-    private readonly name: [string, string],
-    private count: number = countDown,
-  ) {}
-
-  start(): void {
     this.game.send(0, {
       id: MsgType.MATCHED,
       opponentName: this.name[1],
@@ -81,6 +63,22 @@ export class Counting implements State {
       opponentName: this.name[0],
     });
 
+    return new Counting(this.game);
+  }
+}
+
+// During the counting state, the game counts down from 5 to 0,
+// after which the game switches to the gaming state.
+export class Counting implements State {
+  readonly id = "counting";
+  private intervalID?: ReturnType<typeof setInterval>;
+
+  constructor(
+    private readonly game: Game,
+    private count: number = countDown,
+  ) {}
+
+  start(): void {
     // Start the count-down. When we
     // reach 0, switch to the gaming state.
     this.intervalID = setInterval(() => {
