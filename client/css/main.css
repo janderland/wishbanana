@@ -30,6 +30,23 @@ html {
   touch-action: manipulation;
 }
 
+/*
+  Nothing in the game is meant to be selected. Without this, rapid
+  taps during play select text (seen in Firefox for Android). The
+  name input is the exception, so it can still be typed in and edited.
+*/
+* {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+input {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
 #sharedBackground {
   position: fixed;
   top: 0;
@@ -295,11 +312,18 @@ button:hover {
 #playingBackground {
   position: absolute;
   /*
-   This height and width provides enough room for #playingBackground
-   to rotate but still completely cover the viewport.
+   Centered on the viewport and just big enough to keep covering it
+   while it rotates up to 5 degrees either way (see
+   playingBackgroundFrames): a square of side ~108vmax suffices.
+   Keep this as small as possible. It and its scrolling child are
+   GPU layers that get re-rasterized as they scale, and Safari drops
+   tiles of oversized layers, which shows up as flashing.
    */
-  height: 142vmax;
-  width: 142vmax;
+  height: 110vmax;
+  width: 110vmax;
+  top: 50%;
+  left: 50%;
+  margin: -55vmax 0 0 -55vmax;
 
   /* Rotate it so the background is scrolling from top to bottom. */
   transform: rotate(90deg);
@@ -390,7 +414,6 @@ button:hover {
   width: 100%;
   background-color: #f5f0e6;
   display: none;
-  user-select: none;
 
   & h1 {
     margin: 0;
@@ -469,9 +492,11 @@ button:hover {
 
 .scrolling {
   position: absolute;
-  /* Width is twice the size of the repeating background */
-  width: 200%;
-  min-width: 1000px;
+  /*
+   Wide enough to cover the container plus one 500px tile, which is
+   all scrollingFrames needs. Wider makes the layer needlessly large.
+   */
+  width: calc(100% + 500px);
   height: 100%;
 
   background-size: 500px 500px;
