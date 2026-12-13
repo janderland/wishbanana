@@ -32,9 +32,10 @@ html {
 }
 
 /*
-  Nothing in the game is meant to be selected. Without this, rapid
-  taps during play select text (seen in Firefox for Android). The
-  name input is the exception, so it can still be typed in and edited.
+  By default nothing is selectable. Without this, rapid taps during
+  play select text (seen in Firefox for Android). The exceptions are
+  the name input, so it can be typed in and edited, and the text of
+  the story and the title, so they can be copied.
 */
 * {
   -webkit-user-select: none;
@@ -42,7 +43,11 @@ html {
   -webkit-touch-callout: none;
 }
 
-input {
+input,
+#title,
+#title *,
+#storyContent,
+#storyContent :not(button) {
   -webkit-user-select: text;
   user-select: text;
   -webkit-touch-callout: default;
