@@ -36,6 +36,17 @@
    */
   --bg-tile: 63.1vmax;
 
+  /*
+   The scrolling backgrounds are drawn at 1/--bg-shrink of their size
+   and scaled back up by their animations. At full size, Safari (macOS
+   and iOS) blanks a background for a frame each time its scroll loops
+   and the layer jumps back a tile, seemingly because it only keeps a
+   large layer's tiles near the screen drawn. A layer with a quarter of
+   the pixels doesn't flash.
+   */
+  --bg-shrink: 2;
+  --bg-small-tile: calc(var(--bg-tile) / var(--bg-shrink));
+
   @media (max-width: 600px) {
     --heading-drop-shadow: 0 6px 4px rgba(0,0,0,.4);
   }
@@ -515,20 +526,22 @@ input {
 .scrolling {
   position: absolute;
   /*
-   Wide enough to cover the container plus one tile, which is all
-   scrollingFrames needs. Wider makes the layer needlessly large.
+   Once scaled up by --bg-shrink, wide enough to cover the container
+   plus one tile, which is all scrollingFrames needs. Wider makes the
+   layer needlessly large.
    */
-  width: calc(100% + var(--bg-tile));
-  height: 100%;
+  width: calc(100% / var(--bg-shrink) + var(--bg-small-tile));
+  height: calc(100% / var(--bg-shrink));
+  transform-origin: 0 0;
 
-  background-size: var(--bg-tile) var(--bg-tile);
+  background-size: var(--bg-small-tile) var(--bg-small-tile);
   background-position: 0px 0px;
   background-repeat: repeat;
 
   /* GPU optimization for iOS Safari */
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
-  transform: translateZ(0);
+  transform: scale(var(--bg-shrink)) translateZ(0);
   will-change: transform;
 }
 
@@ -550,22 +563,9 @@ input {
    repaints the whole element every frame, which is slow on large
    screens.
 
-   The element is drawn at 1/--lights-shrink of its size and scaled
-   back up. At full size, Safari (macOS and iOS) blanks the lights
-   for a frame each time the scroll loops and the layer jumps back a
-   tile, seemingly because it only keeps a large layer's tiles near
-   the screen drawn. A layer with a quarter of the pixels doesn't
-   flash, and the blurry lights look the same.
-
    It rotates about the center of #playingBackground, and the 90deg
    turn makes the lights scroll from top to bottom.
    */
-  --lights-shrink: 2;
-  --lights-tile: calc(var(--bg-tile) / var(--lights-shrink));
-  width: calc(110vmax / var(--lights-shrink) + var(--lights-tile));
-  height: calc(110vmax / var(--lights-shrink));
-  background-size: var(--lights-tile) var(--lights-tile);
-
   transform-origin: 55vmax 55vmax;
   rotate: 90deg;
   animation:
@@ -661,30 +661,34 @@ input {
    Animations
    -------------------------------------------------------------------------- */
 
+/*
+  Scale the shrunken background back up (see --bg-shrink) and move it
+  one tile, so the repeating background lines up again.
+*/
 @keyframes scrollingFrames {
-  /* Move one tile, so the repeating background lines up again. */
-  0%      { transform: translate3d(calc(-1 * var(--bg-tile)), 0, 0); }
-  100%    { transform: translate3d(0, 0, 0); }
+  0%      { transform: translate3d(calc(-1 * var(--bg-tile)), 0, 0) scale(var(--bg-shrink)); }
+  100%    { transform: translate3d(0, 0, 0) scale(var(--bg-shrink)); }
 }
 
 /*
-  scrollingFrames for the shrunken .lights: scale it back up and move
-  it so it covers #playingBackground, then scroll one full-size tile.
+  scrollingFrames for .lights, whose transform-origin is the center of
+  #playingBackground rather than its corner: the extra translation
+  keeps the scaled-up lights covering #playingBackground.
 */
 @keyframes lightsScrollFrames {
   0% {
     transform:
       translate(
-        calc((var(--lights-shrink) - 1) * 55vmax - var(--bg-tile)),
-        calc((var(--lights-shrink) - 1) * 55vmax))
-      scale(var(--lights-shrink));
+        calc((var(--bg-shrink) - 1) * 55vmax - var(--bg-tile)),
+        calc((var(--bg-shrink) - 1) * 55vmax))
+      scale(var(--bg-shrink));
   }
   100% {
     transform:
       translate(
-        calc((var(--lights-shrink) - 1) * 55vmax),
-        calc((var(--lights-shrink) - 1) * 55vmax))
-      scale(var(--lights-shrink));
+        calc((var(--bg-shrink) - 1) * 55vmax),
+        calc((var(--bg-shrink) - 1) * 55vmax))
+      scale(var(--bg-shrink));
   }
 }
 
