@@ -270,21 +270,30 @@ input {
    Layout - Story Page
    -------------------------------------------------------------------------- */
 
+/*
+  A floating window, inset from the top and bottom of the page. It
+  doesn't scroll, so the back button stays put; #storyText inside it
+  scrolls instead.
+*/
 #storyContent {
   position: relative;
   width: 80%;
   max-width: 700px;
-  /* A floating window: inset from the top and bottom of the page. */
   height: calc(100% - 10vh);
-  overflow-y: scroll;
-  overflow-x: hidden;
+  overflow: hidden;
   margin: 5vh auto;
-  padding: 0 20px;
   border-radius: 16px;
   box-shadow: var(--drop-shadow);
   background-color: #f5f0e6;
   font-family: 'Caveat Brush', cursive;
   font-size: clamp(16px, 4vw, 32px);
+}
+
+#storyText {
+  height: 100%;
+  overflow-y: scroll;
+  overflow-x: hidden;
+  padding: 0 20px;
 }
 
 #storyTitle {
