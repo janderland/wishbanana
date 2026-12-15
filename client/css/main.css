@@ -296,6 +296,11 @@ input {
   padding: 0 20px;
 }
 
+/* The story itself is in Caveat, which has a thinner stroke than the Caveat Brush around it. */
+#storyText p {
+  font-family: 'Caveat', cursive;
+}
+
 #storyTitle {
   width: 100%;
   text-align: center;
