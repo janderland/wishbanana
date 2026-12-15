@@ -296,9 +296,14 @@ input {
   padding: 0 20px;
 }
 
-/* The story itself is in Caveat, which has a thinner stroke than the Caveat Brush around it. */
+/*
+  The story itself is in Caveat, which has a thinner stroke than the
+  Caveat Brush around it. Caveat also runs a little smaller, so on
+  phones it's set a touch bigger than the rest of the window.
+*/
 #storyText p {
   font-family: 'Caveat', cursive;
+  font-size: clamp(18px, 4.4vw, 32px);
 }
 
 #storyTitle {
