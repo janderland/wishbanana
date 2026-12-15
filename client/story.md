@@ -5,18 +5,17 @@ San Diego. I have fond memories of eating lunch with my
 coworkers at the campus cafeteria. The group spawned
 countless inside jokes and witty one-liners. They made the
 work feel light and the time fly by. I miss these lovely
-people and the joy they brought to me on a daily basis.
+people and the joy they brought to me.
 
-This browser game is a tribute to those people and my time
-there. It's based on the absurd idea of using a banana in
-a classic superstitious ritual. Rather than having two
-people break a wishbone, the two would smash each end of
-a banana.
+This browser game is a tribute to these people. It's based
+on an absurd idea we developed during lunch one day. Rather
+than having two people break a wishbone, the two would smash
+each end of a banana.
 
 Around the time we came up with this stupid idea, I had been
-allotted extra free time at work due to a delayed contract.
-I spent the time learning how to use Node.js and building
-the first version of this game.
+allotted extra free time due to a delayed contract. I spent
+the work days learning how to use Node.js and building the
+first version of this game.
 
 Below, you can find the original story text shipped with the
 game, written by one of these coworkers. Cheers to all those
