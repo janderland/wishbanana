@@ -546,19 +546,30 @@ input {
    The lights scroll like the clouds, and also sway and pulse. Both
    motions are on this one element: the sway animates the rotate and
    scale properties, which apply on top of the scrolling transform.
-   On iOS (every iOS browser uses WebKit) an element moving with
-   transform inside another animated element flashes, so the sway
-   can't go on #playingBackground. Moving the background image
-   instead would avoid that too, but it repaints the whole element
-   every frame, which is slow on large screens.
+   Moving the background image instead would also work, but it
+   repaints the whole element every frame, which is slow on large
+   screens.
+
+   The element is drawn at 1/--lights-shrink of its size and scaled
+   back up. At full size, Safari (macOS and iOS) blanks the lights
+   for a frame each time the scroll loops and the layer jumps back a
+   tile, seemingly because it only keeps a large layer's tiles near
+   the screen drawn. A layer with a quarter of the pixels doesn't
+   flash, and the blurry lights look the same.
 
    It rotates about the center of #playingBackground, and the 90deg
    turn makes the lights scroll from top to bottom.
    */
+  --lights-shrink: 2;
+  --lights-tile: calc(var(--bg-tile) / var(--lights-shrink));
+  width: calc(110vmax / var(--lights-shrink) + var(--lights-tile));
+  height: calc(110vmax / var(--lights-shrink));
+  background-size: var(--lights-tile) var(--lights-tile);
+
   transform-origin: 55vmax 55vmax;
   rotate: 90deg;
   animation:
-    scrollingFrames 1s linear infinite,
+    lightsScrollFrames 1s linear infinite,
     lightsSwayFrames 5s ease-in-out infinite;
   will-change: transform, rotate, scale;
 }
@@ -656,7 +667,28 @@ input {
   100%    { transform: translate3d(0, 0, 0); }
 }
 
-/* Uses rotate and scale, not transform, which scrollingFrames animates. */
+/*
+  scrollingFrames for the shrunken .lights: scale it back up and move
+  it so it covers #playingBackground, then scroll one full-size tile.
+*/
+@keyframes lightsScrollFrames {
+  0% {
+    transform:
+      translate(
+        calc((var(--lights-shrink) - 1) * 55vmax - var(--bg-tile)),
+        calc((var(--lights-shrink) - 1) * 55vmax))
+      scale(var(--lights-shrink));
+  }
+  100% {
+    transform:
+      translate(
+        calc((var(--lights-shrink) - 1) * 55vmax),
+        calc((var(--lights-shrink) - 1) * 55vmax))
+      scale(var(--lights-shrink));
+  }
+}
+
+/* Uses rotate and scale, not transform, which lightsScrollFrames animates. */
 @keyframes lightsSwayFrames {
   0%, 50%, 100%   { rotate: 90deg; scale: 1; }
   25%             { rotate: 85deg; scale: 1.2; }
