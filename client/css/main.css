@@ -31,10 +31,10 @@
   /*
    Size of the repeating clouds and lights tiles. It scales with vmax,
    like the game's banana and hands, so the background keeps the same
-   size next to the foreground on every screen. 63.1vmax is 500px on
+   size next to the foreground on every screen. 63vmax is about 500px on
    the 420x792 phone it was tuned on.
    */
-  --bg-tile: 63.1vmax;
+  --bg-tile: 63vmax;
 
   /*
    The scrolling backgrounds are drawn at 1/--bg-shrink of their size
