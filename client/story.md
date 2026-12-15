@@ -67,7 +67,7 @@ tell you the peaceful cul-de-sac of Via Del Campo Court
 wasn't a vast crater. So I will.
 
 After everyone nursed their banana-related injuries, Jander
-decided to make a game based on our experiences that day.
+decided to make a game based on their experiences that day.
 This is that game. Please play with reckless abandon, in
 honor of those six brave souls who got super sticky on that
 fateful day.
