@@ -16,6 +16,12 @@ deno lint            # Lint src/
 deno fmt             # Format src/
 ```
 
+### Fake player (`/fake`)
+```bash
+deno task play                       # Join a game as "dogo" and send 50 clicks over 5s
+deno task play --name=rex --duration=10 --url=ws://localhost:8000   # Options (defaults: dogo, 5s, wss://wishbanana.exe.xyz)
+```
+
 ### Server (`/server`)
 ```bash
 deno task serve      # Run on port 8000 in single-player mode, with watch
