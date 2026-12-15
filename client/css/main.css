@@ -28,6 +28,25 @@
    */
   --heading-drop-shadow: 0 8px 6px rgba(0,0,0,.5);
 
+  /*
+   Size of the repeating clouds and lights tiles. It scales with vmax,
+   like the game's banana and hands, so the background keeps the same
+   size next to the foreground on every screen. 63vmax is about 500px on
+   the 420x792 phone it was tuned on.
+   */
+  --bg-tile: 63vmax;
+
+  /*
+   The scrolling backgrounds are drawn at 1/--bg-shrink of their size
+   and scaled back up by their animations. At full size, Safari (macOS
+   and iOS) blanks a background for a frame each time its scroll loops
+   and the layer jumps back a tile, seemingly because it only keeps a
+   large layer's tiles near the screen drawn. A layer with a quarter of
+   the pixels doesn't flash.
+   */
+  --bg-shrink: 2;
+  --bg-small-tile: calc(var(--bg-tile) / var(--bg-shrink));
+
   @media (max-width: 600px) {
     --heading-drop-shadow: 0 6px 4px rgba(0,0,0,.4);
   }
@@ -251,21 +270,40 @@ input {
    Layout - Story Page
    -------------------------------------------------------------------------- */
 
+/*
+  A floating window, inset from the top and bottom of the page. It
+  doesn't scroll, so the back button stays put; #storyText inside it
+  scrolls instead.
+*/
 #storyContent {
   position: relative;
   width: 80%;
   max-width: 700px;
-  /* A floating window: inset from the top and bottom of the page. */
   height: calc(100% - 10vh);
-  overflow-y: scroll;
-  overflow-x: hidden;
+  overflow: hidden;
   margin: 5vh auto;
-  padding: 0 20px;
   border-radius: 16px;
   box-shadow: var(--drop-shadow);
   background-color: #f5f0e6;
   font-family: 'Caveat Brush', cursive;
   font-size: clamp(16px, 4vw, 32px);
+}
+
+#storyText {
+  height: 100%;
+  overflow-y: scroll;
+  overflow-x: hidden;
+  padding: 0 20px;
+}
+
+/*
+  The story itself is in Caveat, which has a thinner stroke than the
+  Caveat Brush around it. Caveat also runs a little smaller, so on
+  phones it's set a touch bigger than the rest of the window.
+*/
+#storyText p {
+  font-family: 'Caveat', cursive;
+  font-size: clamp(18px, 4.4vw, 32px);
 }
 
 #storyTitle {
@@ -333,30 +371,17 @@ input {
   position: absolute;
   /*
    Centered on the viewport and just big enough to keep covering it
-   while it rotates up to 5 degrees either way (see
-   playingBackgroundFrames): a square of side ~108vmax suffices.
-   Keep this as small as possible. It and its scrolling child are
-   GPU layers that get re-rasterized as they scale, and Safari drops
-   tiles of oversized layers, which shows up as flashing.
+   while the lights inside rotate up to 5 degrees either way (see
+   .lights): a square of side ~108vmax suffices. Keep this as small
+   as possible, since Safari drops tiles of oversized layers, which
+   shows up as flashing.
    */
   height: 110vmax;
   width: 110vmax;
   top: 50%;
   left: 50%;
   margin: -55vmax 0 0 -55vmax;
-
-  /* Rotate it so the background is scrolling from top to bottom. */
-  transform: rotate(90deg);
-
-  animation-name: playingBackgroundFrames;
-  animation-duration: 5s;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-
-  /* GPU optimization for iOS Safari */
   background-color: #547aff;
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
 }
 
 #playing {
@@ -520,20 +545,22 @@ input {
 .scrolling {
   position: absolute;
   /*
-   Wide enough to cover the container plus one 500px tile, which is
-   all scrollingFrames needs. Wider makes the layer needlessly large.
+   Once scaled up by --bg-shrink, wide enough to cover the container
+   plus one tile, which is all scrollingFrames needs. Wider makes the
+   layer needlessly large.
    */
-  width: calc(100% + 500px);
-  height: 100%;
+  width: calc(100% / var(--bg-shrink) + var(--bg-small-tile));
+  height: calc(100% / var(--bg-shrink));
+  transform-origin: 0 0;
 
-  background-size: 500px 500px;
+  background-size: var(--bg-small-tile) var(--bg-small-tile);
   background-position: 0px 0px;
   background-repeat: repeat;
 
   /* GPU optimization for iOS Safari */
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
-  transform: translateZ(0);
+  transform: scale(var(--bg-shrink)) translateZ(0);
   will-change: transform;
 }
 
@@ -548,17 +575,22 @@ input {
   background-image: url('../assets/lights.svg');
 
   /*
-   Unlike the other scrolling backgrounds, the lights scroll by moving
-   the background image rather than the element. They sit inside the
-   animated #playingBackground, and on iOS (every iOS browser uses
-   WebKit) an element moving with transform inside another animated
-   element flashes. Moving the image repaints each frame, so the
-   element is no wider than its container, and drops the GPU hints.
+   The lights scroll like the clouds, and also sway and pulse. Both
+   motions are on this one element: the sway animates the rotate and
+   scale properties, which apply on top of the scrolling transform.
+   Moving the background image instead would also work, but it
+   repaints the whole element every frame, which is slow on large
+   screens.
+
+   It rotates about the center of #playingBackground, and the 90deg
+   turn makes the lights scroll from top to bottom.
    */
-  width: 100%;
-  animation: lightsFrames 1s linear infinite;
-  transform: none;
-  will-change: auto;
+  transform-origin: 55vmax 55vmax;
+  rotate: 90deg;
+  animation:
+    lightsScrollFrames 1s linear infinite,
+    lightsSwayFrames 5s ease-in-out infinite;
+  will-change: transform, rotate, scale;
 }
 
 .playingNames {
@@ -648,20 +680,40 @@ input {
    Animations
    -------------------------------------------------------------------------- */
 
+/*
+  Scale the shrunken background back up (see --bg-shrink) and move it
+  one tile, so the repeating background lines up again.
+*/
 @keyframes scrollingFrames {
-  /* Move 500px because thats the size of the repeating backgrounds */
-  0%      { transform: translate3d(-500px, 0, 0); }
-  100%    { transform: translate3d(0, 0, 0); }
+  0%      { transform: translate3d(calc(-1 * var(--bg-tile)), 0, 0) scale(var(--bg-shrink)); }
+  100%    { transform: translate3d(0, 0, 0) scale(var(--bg-shrink)); }
 }
 
-/* The same motion as scrollingFrames, by moving the background image. */
-@keyframes lightsFrames {
-  0%      { background-position: -500px 0; }
-  100%    { background-position: 0 0; }
+/*
+  scrollingFrames for .lights, whose transform-origin is the center of
+  #playingBackground rather than its corner: the extra translation
+  keeps the scaled-up lights covering #playingBackground.
+*/
+@keyframes lightsScrollFrames {
+  0% {
+    transform:
+      translate(
+        calc((var(--bg-shrink) - 1) * 55vmax - var(--bg-tile)),
+        calc((var(--bg-shrink) - 1) * 55vmax))
+      scale(var(--bg-shrink));
+  }
+  100% {
+    transform:
+      translate(
+        calc((var(--bg-shrink) - 1) * 55vmax),
+        calc((var(--bg-shrink) - 1) * 55vmax))
+      scale(var(--bg-shrink));
+  }
 }
 
-@keyframes playingBackgroundFrames {
-  0%, 50%, 100%   { transform: rotate(90deg) scale(1,1); }
-  25%             { transform: rotate(85deg) scale(1.2, 1.2); }
-  75%             { transform: rotate(95deg) scale(1.2, 1.2); }
+/* Uses rotate and scale, not transform, which lightsScrollFrames animates. */
+@keyframes lightsSwayFrames {
+  0%, 50%, 100%   { rotate: 90deg; scale: 1; }
+  25%             { rotate: 85deg; scale: 1.2; }
+  75%             { rotate: 95deg; scale: 1.2; }
 }
