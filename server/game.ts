@@ -8,8 +8,8 @@ const countDown = 5;
 // longest a game may spend in the gaming state. Without these a client
 // that connects but never names itself, or a game nobody finishes,
 // would pin its state (and sockets) in memory indefinitely.
-const namingTimeout = 30_000;
-const gameTimeout = 120_000;
+const namingTimeout = 10_000;
+const gameTimeout = 60_000;
 
 type PlayerID = 0 | 1;
 

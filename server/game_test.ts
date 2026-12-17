@@ -191,7 +191,7 @@ Deno.test("game", async (t) => {
   await t.step("naming times out", () => {
     env((g: Game) => new Naming(g), (tm, g, p1, p2) => {
       // Neither player submits a name before the timeout.
-      tm.tick(30000);
+      tm.tick(10000);
 
       // The game ends and both sockets are closed so a player who
       // never names themselves can't hold the game open forever.
@@ -205,7 +205,7 @@ Deno.test("game", async (t) => {
     env((g: Game) => new Gaming(g), (tm, g, p1, p2) => {
       // p1 pulls ahead, then the game goes idle until the deadline.
       p1.sendMsgToServer({ id: MsgType.CLICK });
-      tm.tick(120000);
+      tm.tick(60000);
 
       // The leader wins and both sockets are closed.
       assertInstanceOf(g.state, Done);
