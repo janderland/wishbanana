@@ -1,4 +1,4 @@
-import { assertEquals, assertThrows } from "@std/assert";
+import { assertEquals } from "@std/assert";
 import { deserialize, Message, MsgType, serialize } from "./message.ts";
 
 Deno.test("round trip", async (t) => {
@@ -20,7 +20,7 @@ Deno.test("round trip", async (t) => {
   }
 });
 
-Deno.test("missing field", async (t) => {
+Deno.test("missing field returns null", async (t) => {
   const messages = [
     { id: MsgType.WINCOUNT },
     { id: MsgType.NAME },
@@ -33,11 +33,24 @@ Deno.test("missing field", async (t) => {
 
   for (const msg of messages) {
     await t.step(MsgType[msg.id], () => {
-      assertThrows(
-        () => deserialize(JSON.stringify(msg)),
-        Error,
-        "has typeof",
-      );
+      assertEquals(deserialize(JSON.stringify(msg)), null);
+    });
+  }
+});
+
+Deno.test("malformed input returns null", async (t) => {
+  const cases: Record<string, string> = {
+    "not json": "this is not json",
+    "empty string": "",
+    "json null": "null",
+    "json number": "42",
+    "unknown type": JSON.stringify({ id: 999 }),
+    "missing id": JSON.stringify({ name: "foo" }),
+  };
+
+  for (const [name, json] of Object.entries(cases)) {
+    await t.step(name, () => {
+      assertEquals(deserialize(json), null);
     });
   }
 });

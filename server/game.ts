@@ -273,7 +273,15 @@ export class Game {
 
   private onMessage(i: PlayerID) {
     return (event: { data: string }) => {
-      this.update([i, deserialize(event.data)]);
+      const msg = deserialize(event.data);
+      if (msg === null) {
+        // Drop malformed frames instead of letting the parse error
+        // escape the listener. The raw payload is attacker-controlled,
+        // so we log only that it happened, not its contents.
+        this.log(`dropped malformed frame from player ${i}`);
+        return;
+      }
+      this.update([i, msg]);
     };
   }
 
