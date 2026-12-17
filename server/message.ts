@@ -1,3 +1,7 @@
+// The longest name the server will accept. Caps the memory a single
+// NAME message can occupy and the size it's echoed back at in MATCHED.
+const maxNameLen = 64;
+
 export enum MsgType {
   MATCHED,
   COUNTDOWN,
@@ -80,7 +84,7 @@ export function deserialize(json: string): Message | null {
       return obj as NamePlease;
 
     case MsgType.NAME:
-      if (typeof obj.name !== "string") {
+      if (typeof obj.name !== "string" || obj.name.length > maxNameLen) {
         return null;
       }
       return obj as Name;

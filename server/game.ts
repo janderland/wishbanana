@@ -4,6 +4,13 @@ import { NullSocket, Socket } from "./websocket.ts";
 const winCount = 50;
 const countDown = 5;
 
+// How long the game waits for both names before giving up, and the
+// longest a game may spend in the gaming state. Without these a client
+// that connects but never names itself, or a game nobody finishes,
+// would pin its state (and sockets) in memory indefinitely.
+const namingTimeout = 10_000;
+const gameTimeout = 60_000;
+
 type PlayerID = 0 | 1;
 
 // The game is defined as a state machine, each state being a class
@@ -49,6 +56,7 @@ export class NullState implements State {
 // When both names are received, the game switches to the counting state.
 export class Naming implements State {
   readonly id = "naming";
+  private timeoutID?: ReturnType<typeof setTimeout>;
 
   constructor(
     private readonly game: Game,
@@ -58,9 +66,14 @@ export class Naming implements State {
   start(): void {
     this.game.broadcast({ id: MsgType.WINCOUNT, count: winCount });
     this.game.broadcast({ id: MsgType.NAMEPLEASE });
+
+    // End the game if both names don't arrive in time, so a client that
+    // connects and never names itself can't hold this game open forever.
+    this.timeoutID = setTimeout(() => this.game.end(0), namingTimeout);
   }
 
   stop(): void {
+    clearTimeout(this.timeoutID);
   }
 
   update(event: [PlayerID, Message]): State {
@@ -133,6 +146,7 @@ export class Counting implements State {
 export class Gaming implements State {
   readonly id = "gaming";
   private intervalID?: ReturnType<typeof setInterval>;
+  private deadlineID?: ReturnType<typeof setTimeout>;
 
   constructor(
     private readonly game: Game,
@@ -153,10 +167,18 @@ export class Gaming implements State {
         theirCount: this.score[0],
       });
     }, 300);
+
+    // Cap the overall game length so an idle game can't run its
+    // interval and hold its connections open forever. Whoever is ahead
+    // when time runs out wins.
+    this.deadlineID = setTimeout(() => {
+      this.game.end(this.score[0] >= this.score[1] ? 0 : 1);
+    }, gameTimeout);
   }
 
   stop(): void {
     clearInterval(this.intervalID);
+    clearTimeout(this.deadlineID);
   }
 
   update(event: [PlayerID, Message]): State {
@@ -239,6 +261,18 @@ export class Game {
   broadcast(msg: Message) {
     for (const player of this.players) {
       player.send(serialize(msg));
+    }
+  }
+
+  // end terminates the game from a state timeout. It declares the given
+  // winner (sending GAMEOVER to both players) and then closes both
+  // sockets so their connections are released. Sending before closing
+  // lets GAMEOVER reach the still-open sockets; the resulting close
+  // events are no-ops because the game is already in the done state.
+  end(winner: PlayerID) {
+    this.update(new Done(this, winner));
+    for (const player of this.players) {
+      player.close();
     }
   }
 

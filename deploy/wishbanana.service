@@ -9,7 +9,12 @@ Wants=network-online.target
 # journald captures its output. The deno image runs tini as PID 1, so
 # SIGTERM from `docker stop` reaches Deno without needing --init.
 ExecStartPre=-/usr/bin/docker rm -f wishbanana
-ExecStart=/usr/bin/docker run --rm --name wishbanana -p 8000:8000 wishbanana:latest
+# Resource limits cap the blast radius of a connection/message flood so
+# it can't take the whole VM down with it; the app's own connection and
+# rate limits keep normal play well under these.
+ExecStart=/usr/bin/docker run --rm --name wishbanana \
+  --memory=512m --cpus=1 --pids-limit=256 \
+  -p 8000:8000 wishbanana:latest
 ExecStop=/usr/bin/docker stop wishbanana
 Restart=always
 RestartSec=2

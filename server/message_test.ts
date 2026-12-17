@@ -46,6 +46,7 @@ Deno.test("malformed input returns null", async (t) => {
     "json number": "42",
     "unknown type": JSON.stringify({ id: 999 }),
     "missing id": JSON.stringify({ name: "foo" }),
+    "oversized name": JSON.stringify({ id: MsgType.NAME, name: "x".repeat(65) }),
   };
 
   for (const [name, json] of Object.entries(cases)) {

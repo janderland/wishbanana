@@ -16,6 +16,8 @@ export interface Socket {
   ): void;
 
   send(msg: string): void;
+
+  close(): void;
 }
 
 // Null-object pattern for our Socket interface.
@@ -42,5 +44,9 @@ export class NullSocket implements Socket {
         this.listener({ data: serialize({ id: MsgType.NAME, name: "null" }) });
       });
     }
+  }
+
+  // A missing player has nothing to close.
+  close(): void {
   }
 }

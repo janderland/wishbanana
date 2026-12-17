@@ -17,6 +17,7 @@ class TestPlayer implements Socket {
   private listeners: Partial<SocketListenerMap> = {};
 
   send = spy();
+  close = spy();
   addEventListener = spy(
     <K extends keyof SocketListenerMap>(
       type: K,
@@ -184,6 +185,36 @@ Deno.test("game", async (t) => {
       p1.sendCloseToServer();
       assertSpyCalls(p2.send, 4);
       assertInstanceOf(g.state, Done);
+    });
+  });
+
+  await t.step("naming times out", () => {
+    env((g: Game) => new Naming(g), (tm, g, p1, p2) => {
+      // Neither player submits a name before the timeout.
+      tm.tick(10000);
+
+      // The game ends and both sockets are closed so a player who
+      // never names themselves can't hold the game open forever.
+      assertInstanceOf(g.state, Done);
+      assertSpyCalls(p1.close, 1);
+      assertSpyCalls(p2.close, 1);
+    });
+  });
+
+  await t.step("gaming times out", () => {
+    env((g: Game) => new Gaming(g), (tm, g, p1, p2) => {
+      // p1 pulls ahead, then the game goes idle until the deadline.
+      p1.sendMsgToServer({ id: MsgType.CLICK });
+      tm.tick(60000);
+
+      // The leader wins and both sockets are closed.
+      assertInstanceOf(g.state, Done);
+      p1.assertMsgForPlayer(p1.send.calls.length - 1, {
+        id: MsgType.GAMEOVER,
+        won: true,
+      });
+      assertSpyCalls(p1.close, 1);
+      assertSpyCalls(p2.close, 1);
     });
   });
 
