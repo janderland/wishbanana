@@ -34,7 +34,7 @@ export class NullSocket implements Socket {
 
   send(data: string): void {
     const msg = deserialize(data);
-    if (msg.id === MsgType.NAMEPLEASE) {
+    if (msg?.id === MsgType.NAMEPLEASE) {
       // Schedule a name message to be sent. We cannot call the listener
       // directly because NAMEPLEASE is sent while the game is still
       // starting the naming state.

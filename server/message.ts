@@ -62,27 +62,38 @@ export function serialize(msg: Message): string {
   return JSON.stringify(msg);
 }
 
-export function deserialize(json: string): Message {
-  const obj = JSON.parse(json);
-  switch (obj.id) {
+// Parse and validate a message received over the wire. Returns null
+// for anything malformed: invalid JSON, an unknown type, or a known
+// type with a missing or wrong-typed field. Callers short-circuit on
+// null rather than handling a thrown error, so a hostile or buggy
+// client can never crash the message handler with a bad frame.
+export function deserialize(json: string): Message | null {
+  let obj;
+  try {
+    obj = JSON.parse(json);
+  } catch {
+    return null;
+  }
+
+  switch (obj?.id) {
     case MsgType.NAMEPLEASE:
       return obj as NamePlease;
 
     case MsgType.NAME:
       if (typeof obj.name !== "string") {
-        throw new Error(`name has typeof ${typeof obj.name}`);
+        return null;
       }
       return obj as Name;
 
     case MsgType.MATCHED:
       if (typeof obj.opponentName !== "string") {
-        throw new Error(`opponentName has typeof ${typeof obj.opponentName}`);
+        return null;
       }
       return obj as Matched;
 
     case MsgType.COUNTDOWN:
       if (typeof obj.value !== "number") {
-        throw new Error(`value has typeof ${typeof obj.value}`);
+        return null;
       }
       return obj as CountDown;
 
@@ -91,26 +102,26 @@ export function deserialize(json: string): Message {
 
     case MsgType.CLICKCOUNT:
       if (typeof obj.yourCount !== "number") {
-        throw new Error(`yourCount has typeof ${typeof obj.yourCount}`);
+        return null;
       }
       if (typeof obj.theirCount !== "number") {
-        throw new Error(`theirCount has typeof ${typeof obj.theirCount}`);
+        return null;
       }
       return obj as ClickCount;
 
     case MsgType.GAMEOVER:
       if (typeof obj.won !== "boolean") {
-        throw new Error(`won has typeof ${typeof obj.won}`);
+        return null;
       }
       return obj as GameOver;
 
     case MsgType.WINCOUNT:
       if (typeof obj.count !== "number") {
-        throw new Error(`count has typeof ${typeof obj.count}`);
+        return null;
       }
       return obj as WinCount;
 
     default:
-      throw new Error(`Unknown type ${obj.id}`);
+      return null;
   }
 }
