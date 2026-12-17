@@ -1,7 +1,18 @@
 import { Queue } from "./queue.ts";
 import { Game, Naming } from "./game.ts";
 
-const singlePlayer = Deno.env.get("WB_SINGLE_PLAYER") !== undefined;
+// Single-player mode is only ever used for local testing (the dev task
+// grants --allow-env=WB_SINGLE_PLAYER). Production runs without env
+// permission, where reading the variable throws; treat that as off.
+function singlePlayerEnabled(): boolean {
+  try {
+    return Deno.env.get("WB_SINGLE_PLAYER") !== undefined;
+  } catch {
+    return false;
+  }
+}
+
+const singlePlayer = singlePlayerEnabled();
 const protocol = "wishbanana";
 let gameID = 0;
 let connID = 0;

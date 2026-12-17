@@ -6,4 +6,4 @@ COPY server/ .
 
 USER deno
 EXPOSE 8000
-CMD ["run", "--allow-net=0.0.0.0:8000", "--allow-env=WB_SINGLE_PLAYER", "main.ts"]
+CMD ["run", "--allow-net=0.0.0.0:8000", "main.ts"]
